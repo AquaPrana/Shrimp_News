@@ -4,6 +4,7 @@ import { LanguageProvider } from "@/context/language-context";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
+import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -45,6 +46,7 @@ export default async function RootLayout({
         id="top"
         className="flex min-h-full flex-col overflow-x-clip bg-white text-slate-800"
       >
+        <GoogleTagManager />
         <GoogleAnalytics />
         <LanguageProvider initialLanguage="en">
           <SiteHeader />
