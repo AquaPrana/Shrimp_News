@@ -33,7 +33,7 @@ function SidebarArticleCard({ article }: { article: PublicArticle }) {
           <img
             src={thumbSrc}
             alt=""
-            className="homepage-news-sidebar-thumb"
+            className="homepage-news-sidebar-thumb object-cover"
             loading="lazy"
             decoding="async"
           />

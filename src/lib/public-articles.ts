@@ -201,7 +201,7 @@ function fixedArticleMatchesOptions(
     return false;
   }
 
-  if (rawQuery && !articleMatchesPublicSearch(article, rawQuery)) return false;
+  if (rawQuery && publicSearchScore(article, rawQuery) === 0) return false;
   if (typeof options.isFeatured === "boolean" && article.isFeatured !== options.isFeatured) return false;
   if (typeof options.isPopular === "boolean" && article.isPopular !== options.isPopular) return false;
 
@@ -219,7 +219,9 @@ function mergeFixedFeatureArticles(
   );
 
   return [...articles.filter((article) => !FIXED_FEATURE_ARTICLE_SLUGS.has(baseSlug(article.slug))), ...fixed].sort(
-    sortPublishedArticlesDesc,
+    (a, b) =>
+      (rawQuery ? publicSearchScore(b, rawQuery) - publicSearchScore(a, rawQuery) : 0) ||
+      sortPublishedArticlesDesc(a, b),
   );
 }
 
@@ -252,9 +254,43 @@ function buildBasePublishedWhere(
   return where;
 }
 
+/** Plain, lower-case text of an article body (HTML tags and entities removed). */
+function searchableBody(value: string | null | undefined) {
+  return (value ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&[a-z#0-9]+;/gi, " ")
+    .toLowerCase();
+}
+
 /**
- * Title / category / subcategory only — never content or summary.
+ * Search score for public search: 2 = title or category match, 1 = every
+ * keyword appears in the summary or article text, 0 = no match.
  * Matching is done in TypeScript after a published-article fetch.
+ */
+function publicSearchScore(
+  article: {
+    title: string;
+    category: string;
+    mainCategory?: string | null;
+    excerpt?: string | null;
+    content?: string | null;
+  },
+  rawQuery: string,
+): number {
+  if (articleMatchesPublicSearch(article, rawQuery)) return 2;
+  const words = rawQuery
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .split(/\s+/)
+    .map((word) => word.replace(/[^\p{L}\p{N}]/gu, ""))
+    .filter((word) => word.length > 1);
+  if (!words.length) return 0;
+  const body = `${searchableBody(article.excerpt)} ${searchableBody(article.content)}`;
+  return words.every((word) => body.includes(word)) ? 1 : 0;
+}
+
+/**
+ * Title / category / subcategory match (the strongest search signal).
  */
 function articleMatchesPublicSearch(
   article: {
@@ -342,7 +378,7 @@ export async function queryPublishedArticles(
   }
 
   // Search: fetch published candidates first, filter in TS, then paginate.
-  // Avoid Prisma `contains` / collation issues and content-field matches.
+  // Avoid Prisma `contains` / collation issues; match in TypeScript instead.
   const SEARCH_FETCH_LIMIT = 500;
   const rows = await prisma.article.findMany({
     where,
@@ -350,18 +386,17 @@ export async function queryPublishedArticles(
     take: SEARCH_FETCH_LIMIT,
   });
 
+  // Title/category matches first, then articles whose summary or text
+  // contains every keyword; newest first within each group.
   const matched = rows
     .map(mapPublicArticle)
-    .filter((article) =>
-      articleMatchesPublicSearch(
-        {
-          title: article.title,
-          category: article.category,
-          mainCategory: article.mainCategory,
-        },
-        rawQuery,
-      ),
-    );
+    .map((article) => ({ article, score: publicSearchScore(article, rawQuery) }))
+    .filter((entry) => entry.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score || sortPublishedArticlesDesc(a.article, b.article),
+    )
+    .map((entry) => entry.article);
 
   return mergeFixedFeatureArticles(
     matched,

@@ -1,8 +1,10 @@
 "use client";
 
-import Image from "next/image";
-import { PAGE_CONTENT_PANEL_CLASS } from "@/components/layout/page-shell";
+import Link from "next/link";
+import { useState } from "react";
+import { RuledHeading } from "@/components/structure/page-parts";
 import { useLanguage } from "@/context/language-context";
+import { useUi } from "@/hooks/use-ui";
 
 const EDITORIAL_EMAIL = "info@shrimp.news";
 const CONTACT_PHONE = "+91 7075527682";
@@ -16,9 +18,10 @@ const sectionLabels = {
 
 const founders = [
   {
-    name: "Indu Vardhan Reddy",
+    name: "InduVardhan Reddy",
+    slug: "indu-vardhan-reddy",
     image: "/images/founders/iv-sir.jpg",
-    imageAlt: "Indu Vardhan Reddy, Founder and CEO of Shrimp News",
+    imageAlt: "InduVardhan Reddy, Founder and CEO of Shrimp News",
     imagePosition: "right",
     paragraphs: [
       "India has become one of the world's leading shrimp-producing nations. Every year, Indian shrimp reaches dining tables across continents, creating livelihoods for millions of people connected with the shrimp value chain.",
@@ -37,6 +40,7 @@ const founders = [
   },
   {
     name: "Suryateja Vemavarapu",
+    slug: "suryateja-vemavarapu",
     image: "/images/founders/surya-sir.jpg",
     imageAlt: "Suryateja Vemavarapu, Co-Founder and COO of Shrimp News",
     imagePosition: "left",
@@ -52,164 +56,153 @@ const founders = [
   },
 ] as const;
 
-type Founder = (typeof founders)[number];
-
-function FounderSection({
-  founder,
-  heading,
-  role,
-  priority = false,
-}: {
-  founder: Founder;
-  heading: string;
-  role: string;
-  priority?: boolean;
-}) {
-  const imageFirst = founder.imagePosition === "left";
-
-  const contentCard = (
-    <div className="flex h-full flex-col justify-center bg-[#e8e6f2] px-6 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
-      <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">
-        {role}
-      </p>
-
-      <h3 className="mt-4 text-3xl font-extrabold uppercase leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-[42px]">
-        {founder.name}
-      </h3>
-
-      <div className="mt-6 space-y-4 text-[15px] leading-7 text-slate-800 sm:text-base sm:leading-8">
-        {founder.paragraphs.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-      </div>
-    </div>
-  );
-
-  const imageColumn = (
-    <div className="flex h-full flex-col">
-      <div className="relative min-h-[360px] flex-1 overflow-hidden bg-slate-100 sm:min-h-[420px] lg:min-h-0">
-        <Image
-          src={founder.image}
-          alt={founder.imageAlt}
-          fill
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className="object-cover object-center"
-          priority={priority}
-        />
-      </div>
-
-      <blockquote className="bg-white px-1 pt-4 pb-1 sm:pt-5">
-        <p className="text-[15px] italic leading-7 text-slate-600">
-          “{founder.quote}”
-        </p>
-        <footer className="mt-2 text-sm text-slate-700">
-          — {founder.name}
-        </footer>
-      </blockquote>
-    </div>
-  );
-
-  return (
-    <section
-      id={priority ? "founders-message" : "co-founders-message"}
-      className="scroll-mt-32"
-    >
-      <h2 className="mb-6 text-2xl font-extrabold tracking-tight text-[#0B3A6E] sm:text-3xl">
-        {heading}
-      </h2>
-
-      <div className="grid overflow-hidden lg:grid-cols-2 lg:items-stretch">
-        {imageFirst ? (
-          <>
-            {imageColumn}
-            {contentCard}
-          </>
-        ) : (
-          <>
-            {contentCard}
-            {imageColumn}
-          </>
-        )}
-      </div>
-    </section>
-  );
-}
+/** About page in the reference prototype's layout (`aboutPage`); copy is the site's own. */
+const editorialTeam = [
+  {
+    name: "Rahul Alwala",
+    role: "Editorial & Distribution Lead | M.Sc. Fisheries Science",
+    image: "/images/team/rahul-alwala.jpg",
+    bio: "He specialises in aquaculture journalism and industry research. His reporting covers emerging trends and sustainable farming practices. Complex research findings are translated into practical guidance. His work supports informed decision-making among farmers.",
+  },
+  {
+    name: "Akhila Gangishetty",
+    role: "Content Editorial Head | M.Sc. Fisheries Science",
+    image: "/images/team/akhila-gangishetty.jpg",
+    bio: "Leads editorial planning, research and content development. Covers fisheries, aquaculture, shrimp farming and seafood markets. Focused on accurate and industry-driven journalism.",
+  },
+  {
+    name: "Sruthi Vallabdas",
+    role: "Sales Lead | M.Sc. Fisheries Science",
+    image: "/images/team/sruthi-vallabdas.jpg",
+    bio: "Leads business development, strategic partnerships, and executive client engagement—connecting feed, hatchery, and aqua-tech brands with key industry decision-makers to deliver measurable visibility and sustained revenue expansion.",
+  },
+];
 
 export default function AboutPage() {
   const { t } = useLanguage();
-  const labels = sectionLabels;
-  const aboutParagraphs = t("aboutBody")
+  const ui = useUi();
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const toggleFounder = (slug: string) =>
+    setExpanded((current) => (current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug]));
+  const [, ...coverage] = t("aboutBody")
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
+    // The "Our Vision" and "Our Mission" blocks (heading + text) are not shown on this page.
+    .filter((paragraph) => paragraph && !paragraph.includes("\n"));
 
   return (
-    <section className="relative overflow-x-hidden bg-white px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-16">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(6,182,212,0.08),transparent_38%)]" />
-      <div className="pointer-events-none absolute bottom-0 left-0 h-72 w-72 rounded-full bg-orange-100/30 blur-[100px]" />
-
-      <div className="relative z-10 mx-auto w-full max-w-7xl">
-        <h1 className="text-2xl font-extrabold tracking-tight text-[#0B3A6E] sm:text-4xl lg:text-5xl">
-          {t("aboutTitle")}
-        </h1>
-
-        <div className="mt-6 space-y-16 sm:mt-8 sm:space-y-20">
-          <section id="about-us" className="scroll-mt-32">
-            <div className={PAGE_CONTENT_PANEL_CLASS}>
-              {aboutParagraphs.map((paragraph, index) => (
-                <p key={index} className="mb-4 whitespace-pre-line last:mb-0">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-          </section>
-
-          <FounderSection
-            founder={founders[0]}
-            heading={labels.foundersMessage}
-            role={labels.founderRole}
-            priority
-          />
-
-          <FounderSection
-            founder={founders[1]}
-            heading={labels.coFoundersMessage}
-            role={labels.coFounderRole}
-          />
-
-          <section id="contact" className="scroll-mt-32">
-            <h2 className="text-2xl font-extrabold tracking-tight text-[#0B3A6E] sm:text-3xl">
-              {t("contactUs")}
-            </h2>
-            <p className="mt-3 mb-6 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
-              {t("contactDescription")}
-            </p>
-
-            <div className={PAGE_CONTENT_PANEL_CLASS}>
-              <p className="mb-4">{t("contactGeneralEnquiries")}</p>
-              <p className="mb-4">
-                {t("contactEditorialLabel")}:{" "}
-                <a
-                  href={`mailto:${EDITORIAL_EMAIL}`}
-                  className="underline underline-offset-2"
-                >
-                  {EDITORIAL_EMAIL}
-                </a>
-              </p>
-              <p className="mb-4">
-                Phone:{" "}
-                <a
-                  href="tel:+917075527682"
-                  className="underline underline-offset-2"
-                >
-                  {CONTACT_PHONE}
-                </a>
-              </p>
-              <p className="mb-0">{t("contactClosing")}</p>
-            </div>
-          </section>
+    <>
+      <p className="crumbs">
+        <Link href="/">Shrimp.News</Link> / {ui("About Us")}
+      </p>
+      <section className="about-hero" id="about-us">
+        <div>
+          <h2>About Shrimp.News</h2>
+          <p>
+            Shrimp.News is a dedicated news and information platform covering shrimp farming and the shrimp industry.
+            From farming practices, disease management and water quality to feed, technology, market prices and
+            exports, we bring together information that matters to shrimp farmers and industry stakeholders.
+          </p>
+          <p>
+            Our aim is to provide accurate, practical and relevant updates that help readers stay informed about the
+            changing shrimp industry.
+          </p>
+          <p>
+            Shrimp.News is published by <strong>Aqua AI Private Limited</strong>.
+          </p>
+          <nav aria-label="On this page">
+            <a href="#publication-founders">Founders</a>
+            <a href="#about-contact">Contact</a>
+          </nav>
         </div>
-      </div>
-    </section>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/about/shrimp-harvest.jpg" alt="Farmers harvesting shrimp with nets in a pond" width={1400} height={1050} />
+      </section>
+
+      <section className="rule-section about-coverage">
+        <RuledHeading title={ui("Our vision and mission")} />
+        {coverage.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </section>
+
+      <section className="rule-section" id="publication-founders">
+        <RuledHeading title={ui("Founders’ messages")} />
+        <div className="about-founders-full">
+          {founders.map((founder, index) => (
+            <article key={founder.slug} className="about-founder-detail" id={founder.slug} tabIndex={-1}>
+              <header className="about-founder-heading">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={founder.image} alt={founder.name} width={88} height={88} loading="lazy" />
+                <div>
+                  <p className="label">{index === 0 ? sectionLabels.founderRole : sectionLabels.coFounderRole}</p>
+                  <h4>{founder.name}</h4>
+                  <p>{index === 0 ? sectionLabels.foundersMessage : sectionLabels.coFoundersMessage}</p>
+                </div>
+              </header>
+              <div
+                className={`article-copy about-founder-copy${expanded.includes(founder.slug) ? "" : " is-collapsed"}`}
+                id={`${founder.slug}-message`}
+              >
+                {(expanded.includes(founder.slug) ? founder.paragraphs : founder.paragraphs.slice(0, 1)).map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="read-more shrimp-read-more about-founder-toggle"
+                aria-expanded={expanded.includes(founder.slug)}
+                aria-controls={`${founder.slug}-message`}
+                onClick={() => toggleFounder(founder.slug)}
+              >
+                {expanded.includes(founder.slug) ? "Read less" : "Read more"}
+                <span aria-hidden="true">{expanded.includes(founder.slug) ? " ↑" : " →"}</span>
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="rule-section" id="editorial-team">
+        <RuledHeading title="Editorial team" />
+        <div className="about-team-grid">
+          {editorialTeam.map((member) => (
+            <article key={member.role} className="about-team-card">
+              <header>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={member.image} alt={member.name || member.role} width={90} height={90} loading="lazy" />
+                <div>
+                  {member.name ? (
+                    <>
+                      <h4>{member.name}</h4>
+                      <p className="about-team-role">{member.role}</p>
+                    </>
+                  ) : (
+                    <h4>{member.role}</h4>
+                  )}
+                </div>
+              </header>
+              <p>{member.bio}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="rule-section" id="about-contact">
+        <RuledHeading title="Contact Us" />
+        <p>For editorial enquiries, story submissions, partnerships and advertising, contact the Shrimp.News team.</p>
+        <p>
+          General enquiries <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`}>{CONTACT_PHONE}</a>
+        </p>
+        <p>
+          For story tips, corrections and editorial enquiries, contact the Shrimp.News editorial team at{" "}
+          <a href={`mailto:${EDITORIAL_EMAIL}`}>{EDITORIAL_EMAIL}</a>.
+        </p>
+        <address className="about-address">
+          Address: Myrah Avenue, 4D, Siddhi Vinayak Nagar, Ayyappa Society, Madhapur, Hyderabad, Telangana 500081,
+          India.
+        </address>
+      </section>
+    </>
   );
 }

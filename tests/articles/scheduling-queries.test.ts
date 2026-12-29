@@ -42,7 +42,7 @@ function matches(row: Article, where: Where = {}): boolean {
 function fixture() {
   const now = Date.now();
   function row(id: string, publication: Partial<Article>): Article {
-    return { id, slug: id, title: `Shrimp ${id}`, content: "Complete content", excerpt: "Summary", imageUrl: null,
+    return { id, slug: id, title: `Shrimp ${id}`, titleHi: null, titleTe: null, content: "Complete content", contentHi: null, contentTe: null, excerpt: "Summary", excerptHi: null, excerptTe: null, imageUrl: null,
       mainCategory: "india", category: "Shrimp Farming", isFeatured: true, isPopular: true,
       createdAt: new Date(now - 100000), updatedAt: new Date(now - 100000),
       isPublished: false, publishedAt: null, scheduledAt: null, ...publication };

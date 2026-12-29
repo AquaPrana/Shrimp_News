@@ -70,9 +70,15 @@ model AdminLoginAudit {
 model Article {
   id           String   @id @default(cuid())
   title        String
+  titleHi      String?  @db.Text
+  titleTe      String?  @db.Text
   slug         String   @unique
   content      String   @db.LongText
+  contentHi    String?  @db.LongText
+  contentTe    String?  @db.LongText
   excerpt      String?
+  excerptHi    String?  @db.Text
+  excerptTe    String?  @db.Text
   imageUrl     String?
   mainCategory String   @default("india")
   category     String

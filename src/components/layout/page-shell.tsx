@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Crumbs, PageTitle } from "@/components/structure/page-parts";
 import { useLanguage, type CopyKey } from "@/context/language-context";
 
 /** Light content panel for navigation/category pages (not home blue cards). */
@@ -48,43 +49,29 @@ export function PageShell({
     !hideTitleAndDescription || Boolean(customTitle || customDescription);
   const showIntro = Boolean(eyebrowKey) || showHeading;
 
+  const title = customTitle || t(titleKey);
+
+  // Page structure from the Shrimp.News prototype (crumbs + page title); copy unchanged.
   return (
-    <section className="relative overflow-x-hidden bg-white px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-16">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(6,182,212,0.08),transparent_38%)]" />
-      <div className="pointer-events-none absolute bottom-0 left-0 h-72 w-72 rounded-full bg-orange-100/30 blur-[100px]" />
-
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-6 sm:gap-8">
-        {showIntro ? (
-          <div className="max-w-3xl space-y-3 sm:space-y-4">
-            {eyebrowKey ? (
-              <p className="text-xs font-semibold uppercase tracking-[0.35em] text-cyan-500 sm:text-sm">
-                {t(eyebrowKey)}
+    <>
+      {showIntro ? <Crumbs items={[{ label: title }]} /> : null}
+      {showIntro ? (
+        <PageTitle
+          label={eyebrowKey ? t(eyebrowKey) : undefined}
+          title={showHeading ? title : ""}
+          description={showHeading ? customDescription || t(descriptionKey) : undefined}
+        />
+      ) : null}
+      {children ??
+        (resolvedParagraphs.length > 0 ? (
+          <section className="rule-section article-copy">
+            {resolvedParagraphs.map((paragraph, index) => (
+              <p key={index} style={{ whiteSpace: "pre-line" }}>
+                {paragraph}
               </p>
-            ) : null}
-            {showHeading ? (
-              <>
-                <h1 className="text-2xl font-extrabold tracking-tight text-[#0B3A6E] sm:text-4xl lg:text-5xl">
-                  {customTitle || t(titleKey)}
-                </h1>
-                <p className="max-w-2xl text-sm leading-7 text-slate-600 sm:text-lg sm:leading-8">
-                  {customDescription || t(descriptionKey)}
-                </p>
-              </>
-            ) : null}
-          </div>
-        ) : null}
-
-        {children ??
-          (resolvedParagraphs.length > 0 ? (
-            <div className={PAGE_CONTENT_PANEL_CLASS}>
-              {resolvedParagraphs.map((paragraph, index) => (
-                <p key={index} className="mb-4 last:mb-0">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-          ) : null)}
-      </div>
-    </section>
+            ))}
+          </section>
+        ) : null)}
+    </>
   );
 }

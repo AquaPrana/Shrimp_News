@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Lets teammates open the local dev server through a Cloudflare quick tunnel, VS Code port forwarding or the office LAN.
+  allowedDevOrigins: ["*.trycloudflare.com", "**.devtunnels.ms", "192.168.88.6", "192.168.1.42"],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "shrimp.news" },

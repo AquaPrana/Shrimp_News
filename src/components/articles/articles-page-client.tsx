@@ -1,9 +1,9 @@
 "use client";
 
 import { Suspense } from "react";
-import { ArticleGrid } from "@/components/articles/article-grid";
-import { PageShell } from "@/components/layout/page-shell";
-import type { CopyKey } from "@/context/language-context";
+import { SectionArchive } from "@/components/structure/section-archive";
+import { LatestNewsDesk } from "@/components/structure/latest-news-desk";
+import { useLanguage, type CopyKey } from "@/context/language-context";
 import type { PublicArticle } from "@/lib/article-types";
 import { normalizeArticleTopic } from "@/lib/public-articles-shared";
 
@@ -38,26 +38,32 @@ function ArticlesContent({
         ? "newsGlobalDescription"
         : "articlesDescription";
 
-  return (
-    <PageShell
-      eyebrowKey={eyebrowKey}
-      titleKey={titleKey}
-      descriptionKey={descriptionKey}
-      hideTitleAndDescription={
-        !query && topic !== "india" && topic !== "global"
-      }
-      customTitle={query ? `Search results for “${query}”` : undefined}
-      customDescription={
-        query ? "Matching articles from across Shrimp News." : undefined
-      }
-    >
-      <ArticleGrid
-        topic={topic}
-        query={query}
-        headingKey={!topic && !query ? "latestNews" : undefined}
-        initialArticles={initialArticles}
+  const { t } = useLanguage();
+  const isLatest = !query && topic !== "india" && topic !== "global";
+  const title = query ? `Search results for “${query}”` : isLatest ? t("latestNews") : t(titleKey);
+
+  if (isLatest) {
+    return (
+      <LatestNewsDesk
+        title={title}
+        articles={initialArticles}
+        emptyText={t("noArticlesFound")}
       />
-    </PageShell>
+    );
+  }
+
+  return (
+    <SectionArchive
+      crumb={query ? "Search" : title}
+      label={query ? "Search" : eyebrowKey ? t(eyebrowKey) : undefined}
+      title={title}
+      description={query ? "Matching articles from across Shrimp News." : isLatest ? "The latest published reporting from Shrimp.News across farming, markets and policy." : t(descriptionKey)}
+      articles={initialArticles}
+      keepOrder={Boolean(query)}
+      originalHref={query || isLatest ? undefined : `https://www.shrimp.news/articles${topic ? `?topic=${topic}` : ""}`}
+      detail={query ? "Best matches first" : "Newest first"}
+      emptyText={query ? `No articles found for “${query}”.` : t("noArticlesFound")}
+    />
   );
 }
 

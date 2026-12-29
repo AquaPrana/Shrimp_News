@@ -1,201 +1,65 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaLinkedinIn,
-  FaYoutube,
-  FaXTwitter,
-} from "react-icons/fa6";
-import {
-  useLanguage,
-  type CopyKey,
-} from "@/context/language-context";
+import { FOOTER_SOCIAL, InterfaceIcon } from "@/components/layout/interface-icons";
+import { goHomeTop, goToPageSection } from "@/components/layout/go-home-top";
+import { FISHERY_NEWS_URL, SECTION_NAV } from "@/data/shrimp-structure";
+import { useUi } from "@/hooks/use-ui";
 
-type FooterLink = {
-  labelKey: CopyKey;
-  href: string;
-};
-
-const categoryLinks: FooterLink[] = [
-  {
-    labelKey: "latestNews",
-    href: "/articles",
-  },
-  {
-    labelKey: "shrimpFarming",
-    href: "/articles?topic=shrimp-farming",
-  },
-  {
-    labelKey: "marketsIndustry",
-    href: "/markets-industry",
-  },
-  {
-    labelKey: "domesticConsumption",
-    href: "/domestic-consumption",
-  },
-  {
-    labelKey: "aquaticHealth",
-    href: "/articles?topic=shrimp-health",
-  },
-  {
-    labelKey: "researchInnovation",
-    href: "/articles?topic=research",
-  },
-  {
-    labelKey: "technologyEquipment",
-    href: "/articles?topic=technology",
-  },
-  {
-    labelKey: "prices",
-    href: "/articles?topic=shrimp-prices",
-  },
-];
-
-const socialPlatforms = [
-  { name: "Facebook", href: "https://www.facebook.com/profile.php?id=61580776233747", icon: FaFacebookF },
-  { name: "Instagram", href: "https://www.instagram.com/shrimpnewsenglish?igsh=MWg5ZmpvdzZ3bmo4cg==", icon: FaInstagram },
-  { name: "X", href: "https://x.com/Shrimp_News", icon: FaXTwitter },
-  { name: "LinkedIn", href: "https://www.linkedin.com/company/shrimpnews/", icon: FaLinkedinIn },
-  { name: "YouTube", href: "https://www.youtube.com/@ShrimpNewsEnglish", icon: FaYoutube },
-] as const;
-
+/** Publication footer from the Shrimp.News reference prototype. */
 export function SiteFooter() {
-  const { t } = useLanguage();
-
-  function scrollToTop() {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+  const ui = useUi();
+  function backToTop() {
+    const top = document.getElementById("publication-top");
+    if (top) top.scrollIntoView({ block: "start" });
+    else window.scrollTo(0, 0);
   }
 
   return (
-    <footer className="bg-[#071A33] text-white">
-      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.15fr_0.85fr_1fr] lg:gap-14">
-          {/* Brand */}
-          <div>
-            <Link
-              href="/"
-              aria-label={`${t("shrimpNews")} home`}
-              className="inline-flex"
-            >
-              <Image
-                src="/images/shrimp-news-logo.png"
-                alt={t("shrimpNews")}
-                width={190}
-                height={80}
-                className="h-auto w-[160px] object-contain"
-              />
-            </Link>
-
-            <p className="mt-5 max-w-md text-sm leading-7 text-white/80">
-              {t("footerTagline")}
-            </p>
-
-            <p className="mt-3 text-sm font-semibold text-[#ff6a3d]">
-              {t("footerSubTagline")}
-            </p>
-          </div>
-
-          {/* Categories */}
-          <div>
-            <h3 className="text-sm font-bold uppercase tracking-[0.28em] text-[#ff9a66]">
-              {t("categories")}
-            </h3>
-
-            <nav className="mt-5 grid gap-2.5">
-              {categoryLinks.map((link) => (
-                <Link
-                  key={link.labelKey}
-                  href={link.href}
-                  className="group flex items-center gap-3 text-sm font-medium text-white/85 transition hover:translate-x-1 hover:text-cyan-300"
-                >
-                  <span className="text-[#ff6a3d] transition group-hover:text-cyan-300">
-                    ›
-                  </span>
-
-                  <span>{t(link.labelKey)}</span>
-                </Link>
-              ))}
-            </nav>
-          </div>
-
-          {/* Social and Legal */}
-          <div>
-            <h3 className="text-sm font-bold uppercase tracking-[0.28em] text-[#ff9a66]">
-              {t("followShrimpNews")}
-            </h3>
-
-            <div className="mt-5 flex flex-wrap items-start gap-x-3 gap-y-4">
-              {socialPlatforms.map((platform) => {
-                const Icon = platform.icon;
-                return (
-                  <a
-                    key={platform.name}
-                    href={platform.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${t("shrimpNews")} ${platform.name}`}
-                    className="group flex w-16 flex-col items-center gap-2 border-0 bg-transparent p-0 text-center"
-                  >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-cyan-300/25 bg-[#0B345B] text-white transition duration-200 group-hover:-translate-y-1 group-hover:border-cyan-300 group-hover:bg-cyan-400 group-hover:text-[#071A33]">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                  </a>
-                );
-              })}
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-sm">
-              <Link
-                href="/privacy-policy"
-                className="text-white/85 transition hover:text-cyan-300"
-              >
-                {t("privacyPolicy")}
-              </Link>
-
-              <Link
-                href="/terms"
-                className="text-white/85 transition hover:text-cyan-300"
-              >
-                {t("terms")}
-              </Link>
-
-              <Link
-                href="/disclaimer"
-                className="text-white/85 transition hover:text-cyan-300"
-              >
-                {t("disclaimer")}
-              </Link>
-
-              <Link
-                href="/about#contact"
-                className="text-white/85 transition hover:text-cyan-300"
-              >
-                {t("contact")}
-              </Link>
-            </div>
-          </div>
+    <footer className="site-footer" id="publication-footer">
+      <div className="footer-main">
+        <div className="footer-brand">
+          <Link className="footer-logo" href="/" scroll aria-label="Shrimp.News home" onClick={goHomeTop}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/shrimp-news-logo-footer.png" width={140} height={58} alt="Shrimp.News" />
+          </Link>
+          <nav className="footer-social" aria-label={ui("Follow Shrimp.News")}>
+            {FOOTER_SOCIAL.map(([name, url]) => (
+              <a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={name} title={name}>
+                <InterfaceIcon name={name} />
+              </a>
+            ))}
+          </nav>
         </div>
-
-        {/* Bottom Bar */}
-        <div className="mt-9 flex flex-col gap-4 border-t border-white/15 pt-5 text-sm text-white/70 sm:flex-row sm:items-center sm:justify-between">
-          <p>{t("allRightsReserved")}</p>
-
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="w-fit font-semibold text-white/85 transition hover:text-cyan-300"
-          >
-            ↑ {t("backToTop")}
-          </button>
+        <div className="footer-intro">
+          <p>{ui("News and market updates for the shrimp industry, with reporting on farming, health and technology.")}</p>
+        </div>
+        <div className="footer-column">
+          <nav className="footer-section-links" aria-label={ui("Sections")}>
+            {SECTION_NAV.map((section) => (
+              <Link key={section.href} href={section.href}>
+                {ui(section.label)}
+              </Link>
+            ))}
+          </nav>
+        </div>
+        <div className="footer-column">
+          <nav className="footer-info-links" aria-label={ui("Publication information")}>
+            <Link href="/about#about-us" onClick={goToPageSection("/about", "about-us")}>
+              {ui("About Us")}
+            </Link>
+            <Link href="/editorial-policy">{ui("Editorial Policy")}</Link>
+            <Link href="/privacy-policy">{ui("Privacy Policy")}</Link>
+            <Link href="/contact">{ui("Contact Us")}</Link>
+            <Link href="/prices">{ui("Published farm-gate prices")}</Link>
+          </nav>
         </div>
       </div>
-
+      <div className="footer-bottom">
+        <p>© {new Date().getFullYear()} Shrimp.News</p>
+        <a className="footer-sister" href={FISHERY_NEWS_URL}>Fishery.News</a>
+        <button className="footer-to-top" type="button" onClick={backToTop}>{ui("Back to top")}</button>
+      </div>
     </footer>
   );
 }

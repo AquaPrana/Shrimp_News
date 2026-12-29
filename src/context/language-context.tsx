@@ -4,18 +4,21 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useState,
   type ReactNode,
 } from "react";
-export type Language = "en";
+import { LANGUAGE_SWITCHER_ENABLED } from "@/data/site-settings";
+export type Language = "en" | "hi" | "te";
 
 type LanguageContextValue = {
   language: Language;
+  setLanguage: (language: Language) => void;
   t: (key: CopyKey) => string;
 };
 
-const copy = {
-  en: {
+const englishCopy = {
     home: "Home",
     news: "News",
     topics: "Topics",
@@ -314,6 +317,57 @@ const copy = {
     askPranaHelpDescription:
       "Ask about farming, pond health, feed, water quality, disease or shrimp markets.",
 
+} as const;
+
+const copy = {
+  en: englishCopy,
+  hi: {
+    ...englishCopy,
+    home: "होम",
+    news: "समाचार",
+    topics: "विषय",
+    about: "हमारे बारे में",
+    articles: "लेख",
+    aboutUs: "हमारे बारे में",
+    latestNews: "ताज़ा समाचार",
+    latestArticles: "ताज़ा लेख",
+    viewAll: "सभी देखें",
+    newsletterEyebrow: "श्रिम्प न्यूज़ ब्रीफ",
+    newsletterTitle: "द श्रिम्प ब्रीफ",
+    newsletterDescription: "कीमतें, रोग अलर्ट, नीति अपडेट और बाजार जानकारी — हर सोमवार निःशुल्क।",
+    newsletterMondayNote: "आपको हर सोमवार श्रिम्प ब्रीफ निःशुल्क मिलेगा।",
+    newsletterEmailLabel: "ईमेल पता",
+    newsletterEmailPlaceholder: "आप@ईमेल.com",
+    newsletterSubscribe: "निःशुल्क सदस्यता लें",
+    newsletterSubscribing: "सदस्यता ली जा रही है...",
+  },
+  te: {
+    ...englishCopy,
+    home: "హోమ్",
+    news: "వార్తలు",
+    topics: "అంశాలు",
+    about: "మా గురించి",
+    articles: "కథనాలు",
+    aboutUs: "మా గురించి",
+    contactUs: "సంప్రదించండి",
+    latestNews: "తాజా వార్తలు",
+    latestArticles: "తాజా కథనాలు",
+    viewAll: "అన్నీ చూడండి",
+    newsletterEyebrow: "ష్రింప్ న్యూస్ సంక్షిప్తం",
+    newsletterTitle: "ది ష్రింప్ బ్రీఫ్",
+    newsletterDescription: "ధరలు, వ్యాధి హెచ్చరికలు, విధాన నవీకరణలు మరియు మార్కెట్ సమాచారం — ప్రతి సోమవారం ఉచితంగా అందుతుంది.",
+    newsletterMondayNote: "ప్రతి సోమవారం ష్రింప్ బ్రీఫ్ ఉచితంగా అందుతుంది.",
+    newsletterEmailLabel: "ఇమెయిల్ చిరునామా",
+    newsletterEmailPlaceholder: "మీ@ఇమెయిల్.com",
+    newsletterSubscribe: "ఉచితంగా సభ్యత్వం పొందండి",
+    newsletterSubscribing: "సభ్యత్వం జోడిస్తోంది...",
+    footerTagline: "{shrimpNews} ప్రపంచ రొయ్యల రంగం కోసం మార్కెట్ ధరలు, సాగు సమాచారం, వ్యాధి నవీకరణలు, సాంకేతిక విశ్లేషణలు మరియు పరిశ్రమ వార్తలను అందిస్తుంది.",
+    footerSubTagline: "భారతదేశపు చెరువుల నుంచి ప్రపంచ మార్కెట్ల వరకు.",
+    privacyPolicy: "గోప్యతా విధానం",
+    terms: "నిబంధనలు",
+    disclaimer: "నిరాకరణ",
+    contact: "సంప్రదించండి",
+    allRightsReserved: "© 2026 {shrimpNews}. అన్ని హక్కులు రిజర్వ్ చేయబడ్డాయి.",
   },
 } as const;
 
@@ -330,12 +384,29 @@ export function LanguageProvider({
   children: ReactNode;
   initialLanguage?: Language;
 }) {
-  // English is the global standard language — ignore stored TE/HI preferences.
-  void initialLanguage;
-  const language: Language = "en";
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
+
+  useEffect(() => {
+    if (!LANGUAGE_SWITCHER_ENABLED) return; // language options hidden: stay in English
+    const selected = new URLSearchParams(window.location.search).get("lang");
+    if (selected === "te" || selected === "hi" || selected === "en") setLanguageState(selected);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const setLanguage = useCallback((nextLanguage: Language) => {
+    if (!LANGUAGE_SWITCHER_ENABLED) return;
+    setLanguageState(nextLanguage);
+    const url = new URL(window.location.href);
+    if (nextLanguage === "en") url.searchParams.delete("lang");
+    else url.searchParams.set("lang", nextLanguage);
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }, []);
 
   const t = useCallback((key: CopyKey) => {
-    const value = copy.en[key];
+    const value = copy[language][key] || copy.en[key];
     if (value == null || value === "") {
       if (process.env.NODE_ENV !== "production") {
         console.warn(`[copy] Missing key: ${String(key)}`);
@@ -349,17 +420,18 @@ export function LanguageProvider({
       return "";
     }
     if (key !== "shrimpNews" && value.includes("{shrimpNews}")) {
-      return value.replaceAll("{shrimpNews}", copy.en.shrimpNews);
+      return value.replaceAll("{shrimpNews}", copy[language].shrimpNews);
     }
     return value;
-  }, []);
+  }, [language]);
 
   const value = useMemo(
     () => ({
       language,
+      setLanguage,
       t,
     }),
-    [language, t],
+    [language, setLanguage, t],
   );
 
   return (

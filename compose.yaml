@@ -1,0 +1,85 @@
+name: shrimp-news-local
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: shrimp_news_local
+      MARIADB_USER: shrimp_dev
+      MARIADB_PASSWORD: shrimp_dev_only
+      MARIADB_ROOT_PASSWORD: shrimp_root_dev_only
+    volumes:
+      - shrimp_news_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -u$${MARIADB_USER} -p$${MARIADB_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    working_dir: /app
+    init: true
+    command: ["sh", "scripts/compose-dev-entrypoint.sh"]
+    environment:
+      NODE_ENV: development
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_HOST: db
+      DATABASE_PORT: "3306"
+      DATABASE_USER: shrimp_dev
+      DATABASE_PASSWORD: shrimp_dev_only
+      DATABASE_NAME: shrimp_news_local
+      DATABASE_CONNECTION_LIMIT: "3"
+      DATABASE_CONNECT_TIMEOUT_MS: "10000"
+      NEXT_PUBLIC_SITE_URL: http://localhost:3200
+      NEXT_PUBLIC_MARKET_DATA_API_URL: ""
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: ""
+      RESEND_API_KEY: ""
+      HOSTINGER_UPLOAD_ENDPOINT: ""
+      HOSTINGER_UPLOAD_SECRET: ""
+      GA4_PROPERTY_ID: ""
+      GA4_CLIENT_EMAIL: ""
+      GA4_PRIVATE_KEY: ""
+      GROQ_API_KEY: ""
+      NVIDIA_API_KEY: ""
+      MYSQL_INTEGRATION_ENABLED: "false"
+      MYSQL_HOST: ""
+      MYSQL_DATABASE: ""
+      MYSQL_USER: ""
+      MYSQL_PASSWORD: ""
+      MYSQL_SSL: "false"
+      ADMIN_EMAIL: ""
+      ADMIN_PASSWORD_HASH: ""
+      ADMIN_BOOTSTRAP_PASSWORD: ""
+      ADMIN_PASSWORD_RESET_WEBHOOK_URL: ""
+      ADMIN_PASSWORD_RESET_WEBHOOK_SECRET: ""
+      NEWSLETTER_FROM_EMAIL: "Shrimp.News <newsletter@example.invalid>"
+      CRON_SECRET: local-only-cron-secret
+      ADMIN_SESSION_SECRET: local-only-admin-session-secret-change-this
+      AUTH_SECRET: local-only-admin-session-secret-change-this
+      WATCHPACK_POLLING: "true"
+      WATCHPACK_POLLING_INTERVAL: "1000"
+    ports:
+      - "127.0.0.1:3200:3000"
+    volumes:
+      - .:/app
+      - shrimp_news_node_modules:/app/node_modules
+      - shrimp_news_next:/app/.next
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  shrimp_news_db:
+    name: shrimp-news-local_db
+  shrimp_news_node_modules:
+    name: shrimp-news-local_node_modules
+  shrimp_news_next:
+    name: shrimp-news-local_next
+
+

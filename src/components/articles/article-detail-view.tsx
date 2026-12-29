@@ -1,20 +1,25 @@
 "use client";
 
+import { TelAquaInlineAd } from "@/components/layout/telaqua-ads";
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { ArticleContentBody } from "@/components/articles/article-content-body";
-import { ArticleCoverImage } from "@/components/articles/article-cover-image";
-import { ArticleGrid } from "@/components/articles/article-grid";
-import { PAGE_CONTENT_PANEL_CLASS } from "@/components/layout/page-shell";
-import { useLanguage } from "@/context/language-context";
+import { NewsletterSection } from "@/components/homepage/newsletter-section";
 import {
-  readingTimeMinutes,
-  type PublicArticle,
-} from "@/lib/article-types";
+  Crumbs,
+  SectionHead,
+  StoryCredit,
+  StoryList,
+  districtHref,
+  storyRows,
+} from "@/components/structure/page-parts";
 import {
-  formatReadTime,
-  getCategoryLabel,
-} from "@/lib/article-formatting";
+  DISTRICTS,
+  SECTION_NAV,
+  articleMatchesKeywords,
+  sectionForCategory,
+} from "@/data/shrimp-structure";
+import type { PublicArticle } from "@/lib/article-types";
 import { trackEvent } from "@/lib/analytics";
 
 type ArticleDetailViewProps = {
@@ -31,10 +36,8 @@ export function ArticleDetailView({
   customBody,
   hideDefaultHeader = false,
 }: ArticleDetailViewProps) {
-  const { language, t } = useLanguage();
   const article = initialArticle;
   const related = initialRelated;
-  const cover = article.featuredImageUrl || "/images/articles/ArticleImage.jpeg";
 
   useEffect(() => {
     trackEvent("article_view", {
@@ -45,67 +48,54 @@ export function ArticleDetailView({
     });
   }, [article.id, article.title, article.category, article.publishedAt, article.createdAt]);
 
+  const section = sectionForCategory(article.category);
+  const sectionLink = SECTION_NAV.find((item) => item.label === section);
+  const district = DISTRICTS.find((item) => articleMatchesKeywords(article, item.keywords));
+
+  // Article structure from the Shrimp.News prototype (`articlePage`); content unchanged.
   return (
-    <section className="relative overflow-x-hidden bg-white px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-16">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(6,182,212,0.08),transparent_38%)]" />
-      <div className="relative z-10 mx-auto max-w-4xl space-y-6 sm:space-y-8">
-        {!hideDefaultHeader ? (
-          <div className="space-y-3 sm:space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-cyan-500 sm:text-sm">
-              {getCategoryLabel(article.category, language)}
-            </p>
-            <h1 className="article-title text-2xl font-extrabold tracking-tight text-[#0B3A6E] sm:text-4xl lg:text-5xl">
-              {article.title}
-            </h1>
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[24px] bg-sky-50 shadow-[0_18px_50px_rgba(11,79,122,0.14)] sm:rounded-[30px]">
-              <ArticleCoverImage
-                src={cover}
+    <article className="article-column">
+      <Crumbs items={[{ label: section, href: sectionLink?.href }]} />
+      {!hideDefaultHeader ? (
+        <>
+          <div className="article-heading" lang="en">
+            <p className="label">{section}</p>
+            <h2>{article.title}</h2>
+            {article.excerpt ? <p className="deck">{article.excerpt}</p> : null}
+            <StoryCredit article={article} full />
+          </div>
+          <div className="article-tags" aria-label="Story tags">
+            {sectionLink ? <Link href={sectionLink.href}>{section} →</Link> : null}
+            {district ? <Link href={districtHref(district)}>{district.name} →</Link> : null}
+          </div>
+          {article.featuredImageUrl ? (
+            <figure className="article-photo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="article-image story-image"
+                src={article.featuredImageUrl}
                 alt={article.featuredImageAlt || article.title}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 896px"
-                className="object-cover object-center"
+                loading="eager"
+                decoding="async"
               />
-            </div>
-            <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
-              <span className="rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1 text-xs uppercase tracking-[0.28em] text-[#ff6a3d]">
-                {t("articleDetailEyebrow")}
-              </span>
-              <span>
-                {formatReadTime(readingTimeMinutes(article.content), language)}
-              </span>
-            </div>
-            {article.excerpt ? (
-              <p className="text-sm leading-7 text-slate-600 sm:text-lg sm:leading-8">
-                {article.excerpt}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
+            </figure>
+          ) : null}
+        </>
+      ) : null}
 
-        {customBody ? (
-          <div>{customBody}</div>
-        ) : (
-          <article className={PAGE_CONTENT_PANEL_CLASS}>
-            <ArticleContentBody content={article.content} />
-          </article>
-        )}
+      <section className="article-copy" id="article-body" lang="en">
+        {customBody ? customBody : <ArticleContentBody content={article.content} />}
+      </section>
+      <TelAquaInlineAd />
 
-        {related.length > 0 ? (
-          <div className="space-y-4">
-            <h2 className="text-xl font-bold text-[#0B3A6E] sm:text-2xl">
-              {t("relatedArticles")}
-            </h2>
-            <ArticleGrid articles={related} />
-          </div>
-        ) : null}
+      {related.length > 0 ? (
+        <section className="rule-section">
+          <SectionHead text="Related Articles" />
+          <StoryList archive items={storyRows(related.slice(0, 3))} />
+        </section>
+      ) : null}
 
-        <div>
-          <Link href="/articles" className="font-semibold text-orange-500">
-            ← {t("exploreArticles")}
-          </Link>
-        </div>
-      </div>
-    </section>
+      <NewsletterSection />
+    </article>
   );
 }

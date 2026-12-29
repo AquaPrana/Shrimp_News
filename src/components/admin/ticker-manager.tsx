@@ -21,6 +21,7 @@ type TickerRow = {
   expiryDate: string | null;
   campaignName: string | null;
   linkUrl: string | null;
+  imageUrl?: string | null;
   linkLabel: string | null;
   isActive: boolean;
   displayOrder: number;
@@ -47,6 +48,7 @@ type FormState = {
   description: string;
   couponCode: string;
   websiteUrl: string;
+  imageUrl: string;
   ctaText: string;
   isActive: boolean;
   displayOrder: string;
@@ -84,6 +86,7 @@ function blankForm(displayOrder = 0): FormState {
     description: "",
     couponCode: "",
     websiteUrl: "",
+    imageUrl: "",
     ctaText: "",
     isActive: true,
     displayOrder: String(displayOrder),
@@ -149,6 +152,7 @@ function fromRow(row: TickerRow): FormState {
     description: row.description || "",
     couponCode: row.couponCode || "",
     websiteUrl: row.linkUrl || "",
+    imageUrl: row.imageUrl || "",
     ctaText: row.linkLabel || "",
     isActive: row.isActive,
     startsAt: toLocalInput(row.startsAt),
@@ -175,7 +179,7 @@ function payload(form: FormState) {
     campaignName: form.title || form.company || form.product || form.species || content.label,
     linkUrl: form.websiteUrl,
     linkLabel: form.ctaText,
-    imageUrl: "",
+    imageUrl: form.imageUrl.trim(),
     expiryDate: "",
     startsAt: toIso(form.startsAt),
     endsAt: toIso(form.endsAt),
@@ -397,6 +401,14 @@ function TickerForm({ form, preview, busy, setField, onClose, onSubmit }: { form
         {form.type === "external_link" ? <><TickerField form={form} setField={setField} label="Link Title" name="title" required placeholder="Visit our website" /><TickerField form={form} setField={setField} label="Website URL" name="websiteUrl" type="url" required placeholder="https://…" /><TickerField form={form} setField={setField} label="CTA Text" name="ctaText" placeholder="Visit Website" /></> : null}
         {form.type === "custom_message" ? <><TickerField form={form} setField={setField} label="Title / Message" name="title" required placeholder="Important update" /><TickerField form={form} setField={setField} label="Optional URL" name="websiteUrl" type="url" placeholder="https://…" /><TickerField form={form} setField={setField} label="Optional CTA Text" name="ctaText" placeholder="Read More" /></> : null}
       </div>
+      {form.type !== "market" && form.type !== "feed" ? (
+        <div>
+          <TickerField form={form} setField={setField} label="Ad Image Link" name="imageUrl" placeholder="https://… or /images/…" />
+          <p className="mt-2 text-xs text-slate-500">For the Tel-Aqua item, this image and the Website URL are used in the side ads, popup and home banner. Leave empty for the default photo.</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {form.imageUrl.trim() ? <img key={form.imageUrl} src={form.imageUrl.trim()} alt="Ad preview" className="mt-3 h-32 rounded-xl border border-slate-200 object-contain" /> : null}
+        </div>
+      ) : null}
       <label className="block text-sm font-bold text-slate-700">Short Description<textarea value={form.description} onChange={(event) => setField("description", event.target.value)} placeholder="Add a short, human-readable detail (optional)" className={textareaClass} /></label>
       <div className="grid gap-5 border-t border-slate-100 pt-5 sm:grid-cols-2"><TickerField form={form} setField={setField} label="Display Order" name="displayOrder" type="number" required /><TickerField form={form} setField={setField} label="Start Date / Time" name="startsAt" type="datetime-local" /><TickerField form={form} setField={setField} label="End Date / Time" name="endsAt" type="datetime-local" /><label className="flex h-11 items-center justify-between self-end rounded-xl bg-slate-50 px-4 text-sm font-bold text-slate-700"><span>Active</span><input type="checkbox" checked={form.isActive} onChange={(event) => setField("isActive", event.target.checked)} className="h-4 w-4 accent-emerald-500" /></label></div>
       <div className="rounded-2xl bg-gradient-to-r from-[#083d60] to-[#087f8c] p-5 text-white"><p className="text-[10px] font-black uppercase tracking-[.2em] text-cyan-200">Live Preview</p><p className="mt-3 text-sm font-bold leading-6">{preview}</p>{form.websiteUrl ? <p className="mt-2 text-[11px] text-cyan-100">This ticker will open its link safely in a new tab.</p> : null}</div>

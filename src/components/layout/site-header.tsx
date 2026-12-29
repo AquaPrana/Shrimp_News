@@ -2,124 +2,233 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense, useEffect, useRef, useState } from "react";
-import { DesktopNav } from "@/components/layout/desktop-nav";
-import { HeaderSearch } from "@/components/layout/header-search";
-import { MobileNav } from "@/components/layout/mobile-nav";
-import { useLanguage } from "@/context/language-context";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { OfferTicker } from "@/components/layout/offer-ticker";
+import { goHomeTop, goToHomeSection } from "@/components/layout/go-home-top";
+import { useLanguage, type Language } from "@/context/language-context";
+import { Byline, storyRows } from "@/components/structure/page-parts";
+import { DISTRICTS, FISHERY_NEWS_URL, SECTION_NAV, TRENDING_LINKS } from "@/data/shrimp-structure";
+import type { PublicArticle } from "@/lib/article-types";
+import { useUi } from "@/hooks/use-ui";
+import { LANGUAGE_SWITCHER_ENABLED } from "@/data/site-settings";
 
-export function SiteHeader() {
-  const { t } = useLanguage();
+const goToNewsletter = goToHomeSection("newsletter");
 
-  const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
+
+function SectionLinks() {
+  const ui = useUi();
+  return (
+    <>
+      {SECTION_NAV.map((section) => (
+        <Link key={section.href} href={section.href}>
+          {ui(section.label)}
+        </Link>
+      ))}
+    </>
+  );
+}
+
+type SearchMatch = { key: string; title: string; meta?: string; href: string; author?: string | null };
+
+/** Topic shortcuts the prototype adds to story matches (species, districts, guides). */
+const SEARCH_ROUTES: SearchMatch[] = [
+  { key: "vannamei", title: "Vannamei", href: "/articles?q=Vannamei" },
+  { key: "tiger-shrimp", title: "Tiger shrimp", href: "/articles?q=Tiger%20shrimp" },
+  ...DISTRICTS.map((district) => ({ key: district.slug, title: district.name, href: `/andhra-pradesh/${district.slug}` })),
+  { key: "disease-guide", title: "Disease Guide", href: "/disease-guide" },
+  { key: "water-quality", title: "Water Quality", href: "/water-quality" },
+];
+
+/** Masthead search: matching stories and topics listed under the field, as in the prototype. */
+function MastheadSearch() {
+  const searchParams = useSearchParams();
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<SearchMatch[] | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const ui = useUi();
 
   useEffect(() => {
-    const header = headerRef.current;
-    if (!header) return;
+    // Keep the field in step with /articles?q=… when the reader lands on results.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setQuery(searchParams.get("q") || "");
+  }, [searchParams]);
 
-    const updateHeaderHeight = () => {
-      document.documentElement.style.setProperty(
-        "--header-height",
-        `${header.getBoundingClientRect().height}px`,
-      );
+  useEffect(() => {
+    // Results close when the reader clicks elsewhere.
+    const close = (event: globalThis.MouseEvent) => {
+      if (!formRef.current?.contains(event.target as Node)) setResults(null);
     };
-
-    updateHeaderHeight();
-    const observer = new ResizeObserver(updateHeaderHeight);
-    observer.observe(header);
-
-    return () => {
-      observer.disconnect();
-      document.documentElement.style.removeProperty("--header-height");
-    };
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
   }, []);
 
-  useEffect(() => {
-    function handleScroll() {
-      setScrolled(window.scrollY > 10);
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = query.trim().toLowerCase();
+    if (!trimmed) {
+      setResults([]);
+      return;
     }
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
+    const terms = trimmed.split(/\s+/);
+    const matchesTitle = (title: string) => terms.every((term) => title.toLowerCase().includes(term));
+    let stories: PublicArticle[] = [];
+    try {
+      const response = await fetch(`/api/articles?q=${encodeURIComponent(query.trim())}&limit=60`);
+      const body = (await response.json().catch(() => null)) as { articles?: PublicArticle[]; data?: PublicArticle[] } | null;
+      stories = body?.articles ?? body?.data ?? [];
+    } catch {
+      stories = [];
+    }
+    const ranked = [...stories].sort((a, b) => Number(matchesTitle(b.title)) - Number(matchesTitle(a.title)));
+    const rows: SearchMatch[] = storyRows(ranked).map((row) => ({ ...row, href: row.href ?? "/articles" }));
+    setResults(rows.concat(SEARCH_ROUTES.filter((route) => matchesTitle(route.title))).slice(0, 20));
+  }
 
   return (
-    <header
-      ref={headerRef}
-      className={`sticky top-0 z-[60] w-full overflow-visible transition-all duration-300 ${
-        scrolled
-          ? "border-b border-[#E5E7EB] bg-white/95 shadow-[0_6px_24px_rgba(15,23,42,0.09)] backdrop-blur-xl"
-          : "border-b border-[#E5E7EB] bg-white shadow-[0_2px_12px_rgba(15,23,42,0.05)]"
-      }`}
+    <form
+      ref={formRef}
+      className="publication-search masthead-search"
+      id="publication-search"
+      role="search"
+      aria-label={`${ui("Search")} Shrimp.News`}
+      onSubmit={handleSubmit}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setResults(null);
+          document.getElementById("publication-query")?.focus();
+        }
+      }}
     >
-      <div className="mx-auto flex min-h-[64px] w-full max-w-[1600px] items-center gap-3 overflow-visible px-3 sm:min-h-[72px] sm:gap-5 sm:px-6 lg:min-h-[82px] lg:gap-7 lg:px-8">
-        <Link
-          href="/"
-          aria-label={`${t("shrimpNews")} home`}
-          className="flex shrink-0 items-center"
-        >
-          <Image
-            src="/images/shrimp-news-logo.png"
-            alt={t("shrimpNews")}
-            width={210}
-            height={95}
-            priority
-            className="h-auto w-[118px] object-contain sm:w-[150px] xl:w-[168px]"
-          />
-        </Link>
+      <label className="sr-search" htmlFor="publication-query">
+        {ui("Search")} Shrimp.News
+      </label>
+      <div className="search-controls">
+        <input
+          id="publication-query"
+          type="search"
+          required
+          placeholder={ui("Search stories")}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+        <button type="submit">{ui("Search")}</button>
+      </div>
+      <div className="search-results" aria-live="polite">
+        {results === null ? null : results.length ? (
+          <ul className="story-list">
+            {results.map((item) => (
+              <li key={item.key}>
+                <Link className="row-copy" href={item.href} onClick={() => setResults(null)}>
+                  <span>{item.title}</span>
+                  {item.meta ? <span className="row-meta">{item.meta}</span> : null}
+                </Link>
+                <Byline author={item.author} compact readMoreHref={item.href} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>{ui("No matching stories or topics.")}</p>
+        )}
+      </div>
+    </form>
+  );
+}
 
-        <Suspense fallback={null}>
-          <HeaderSearch className="group ml-3 hidden h-12 w-[min(600px,42vw)] max-w-[620px] shrink-0 items-center gap-2.5 rounded-full border border-[#CBD5E1] bg-white px-2.5 text-left shadow-[0_4px_14px_rgba(15,23,42,0.05)] transition duration-300 hover:border-[#3F475A] hover:shadow-[0_7px_20px_rgba(63,71,90,0.15)] xl:ml-6 xl:flex 2xl:w-[620px]" />
-        </Suspense>
+const LANGUAGE_OPTIONS: { code: Language; label: string; name: string }[] = [
+  { code: "en", label: "EN", name: "English" },
+  { code: "hi", label: "HI", name: "हिन्दी" },
+  { code: "te", label: "TE", name: "తెలుగు" },
+];
 
-        <div className="relative z-[70] hidden min-w-0 flex-1 items-center justify-center overflow-visible lg:flex">
-          <Suspense fallback={null}>
-            <DesktopNav />
-          </Suspense>
+function LanguageSwitcher() {
+  const { language, setLanguage } = useLanguage();
+  const ui = useUi();
+  const current = LANGUAGE_OPTIONS.find((option) => option.code === language) ?? LANGUAGE_OPTIONS[0];
+
+  function choose(nextLanguage: Language, event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    setLanguage(nextLanguage);
+    event.currentTarget.closest("details")?.removeAttribute("open");
+  }
+
+  return (
+    <details className="publication-languages" data-no-translate>
+      <summary aria-label={`${ui("Language")}: ${current.name}`}>{current.label}</summary>
+      <ul className="publication-language-menu">
+        {LANGUAGE_OPTIONS.map((option) => (
+          <li key={option.code}>
+            <a
+              href={option.code === "en" ? "?" : `?lang=${option.code}`}
+              lang={option.code}
+              aria-current={option.code === language ? "true" : undefined}
+              onClick={(event) => choose(option.code, event)}
+            >
+              {option.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+/** Header structure from the Shrimp.News prototype (utility bar, masthead, sections). */
+export function SiteHeader() {
+  const ui = useUi();
+  return (
+    <header className="site-head" id="publication-top">
+      <div className="utility editorial-utility">
+        <nav className="trending" aria-label={ui("Trending")}>
+          <strong>{ui("Trending")}</strong>
+          <div className="trending-links">
+            {TRENDING_LINKS.map((topic) => (
+              <Link key={topic.href} href={topic.href} title={ui(topic.label)}>
+                <span>{ui(topic.label)}</span>
+              </Link>
+            ))}
+          </div>
+        </nav>
+        <div className="utility-publication">
+          <Link className="utility-reader-link" href="/#newsletter" onClick={goToNewsletter}>
+            {ui("Newsletter")}
+          </Link>
+          {LANGUAGE_SWITCHER_ENABLED ? <LanguageSwitcher /> : null}
+          <a className="switcher" href={FISHERY_NEWS_URL} data-no-translate>
+            Fishery.News →
+          </a>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-label={t("toggleNavigation")}
-          aria-expanded={open}
-          className="ml-auto inline-flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white text-[#1E3A5F] transition duration-300 hover:border-[#3F475A] hover:bg-[#F8FAFC] hover:text-[#3F475A] lg:hidden"
-        >
-          <span
-            className={`block h-0.5 w-5 rounded-full bg-current transition duration-300 ${
-              open ? "translate-y-2 rotate-45" : ""
-            }`}
-          />
-
-          <span
-            className={`block h-0.5 w-5 rounded-full bg-current transition duration-300 ${
-              open ? "opacity-0" : ""
-            }`}
-          />
-
-          <span
-            className={`block h-0.5 w-5 rounded-full bg-current transition duration-300 ${
-              open ? "-translate-y-2 -rotate-45" : ""
-            }`}
-          />
-        </button>
       </div>
 
-      <div className="border-t border-[#E5E7EB] bg-white px-3 py-2 sm:px-6 xl:hidden">
+      <div className="masthead">
+        <div className="masthead-brand">
+          <Link className="wordmark publication-logo" href="/" scroll aria-label="Shrimp.News home" onClick={goHomeTop}>
+            <Image
+              src="/images/shrimp-news-logo.png"
+              alt="Shrimp.News"
+              width={210}
+              height={95}
+              priority
+              style={{ position: "static", width: "100%", height: "100%", objectFit: "contain", objectPosition: "left center" }}
+            />
+          </Link>
+        </div>
         <Suspense fallback={null}>
-          <HeaderSearch className="group mx-auto flex w-full max-w-3xl min-w-0 items-center gap-2.5 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-left shadow-[0_3px_12px_rgba(15,23,42,0.05)] transition duration-300 hover:border-[#3F475A] hover:shadow-[0_5px_16px_rgba(63,71,90,0.12)]" />
+          <MastheadSearch />
         </Suspense>
+        <nav className="primary wide-sections" aria-label="Publication sections">
+          <SectionLinks />
+        </nav>
       </div>
 
-      <Suspense fallback={null}>
-        <MobileNav open={open} onClose={() => setOpen(false)} />
-      </Suspense>
+      <details className="mobile-sections">
+        <summary>{ui("Sections")}</summary>
+        <nav className="primary" aria-label="Publication sections">
+          <SectionLinks />
+        </nav>
+      </details>
+
+      <OfferTicker />
     </header>
   );
 }

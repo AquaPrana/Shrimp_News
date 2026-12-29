@@ -1,21 +1,15 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import { LanguageProvider } from "@/context/language-context";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
 import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
+import { SiteFrame } from "@/components/layout/site-frame";
+import "./publication-fonts.css";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import "./shrimp-site.css";
+import "./publication-layout.css";
+import "./reference-match.css";
 
 export const metadata: Metadata = {
   title: "Shrimp.News | India shrimp intelligence and industry news",
@@ -40,7 +34,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body
         id="top"
@@ -49,9 +43,9 @@ export default async function RootLayout({
         <GoogleTagManager />
         <GoogleAnalytics />
         <LanguageProvider initialLanguage="en">
-          <SiteHeader />
-          <main className="min-w-0 flex-1 overflow-x-clip">{children}</main>
-          <SiteFooter />
+          <SiteFrame header={<SiteHeader />} footer={<SiteFooter />}>
+            {children}
+          </SiteFrame>
         </LanguageProvider>
       </body>
     </html>

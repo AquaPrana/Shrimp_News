@@ -23,7 +23,7 @@ function FeaturedCard({
 
   return (
     <article
-      className={`group relative h-full min-h-[220px] min-w-0 overflow-hidden bg-slate-900 sm:min-h-0 ${
+      className={`group relative aspect-[16/9] h-full min-h-[220px] min-w-0 overflow-hidden bg-slate-900 sm:min-h-0 ${
         tall ? "sm:h-[300px]" : "sm:h-[260px]"
       }`}
     >

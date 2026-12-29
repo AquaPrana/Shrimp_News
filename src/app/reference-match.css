@@ -1,0 +1,293 @@
+/* ------------------------------------------------------------------
+   reference-match.css
+   Final pass that aligns the homepage with the reference prototype
+   (fishery-shrimp-editorial-prototype). Values were measured from the
+   reference's computed styles at 1024px. Styling only: no content.
+   Loaded last from src/app/layout.tsx.
+   ------------------------------------------------------------------ */
+
+/* Theme */
+.site, .site[data-publication="shrimp"] { --accent: #9a3127; --line: #d4dfe7; --wash: #fbf2ea; }
+
+/* ---------- Header ---------- */
+/* Utility gap now comes from the prototype's .editorial-utility rules. */
+.site .language-switcher { position: relative; flex: none; color: #fff; }
+.site .language-switcher summary {
+  display: flex; align-items: center; gap: 6px;
+  min-block-size: 36px; padding: 0 3px;
+  list-style: none; font: 800 .875rem/1 var(--sans); cursor: pointer;
+}
+.site .language-switcher summary::-webkit-details-marker { display: none; }
+.site .language-switcher summary::before { content: none; }
+.site .language-switcher summary::after {
+  content: ""; position: static; inline-size: 5px; block-size: 5px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg); background: none;
+}
+.site .search-controls button { background: var(--accent); }
+
+/* ---------- Offer ticker ---------- */
+.site .market-ticker .ticker-updated { background: transparent; }
+.site .market-ticker .offer-track > span { display: block; }
+.site .market-ticker .offer-emphasis {
+  display: inline; padding: 1px 5px; line-height: 1.4; border-radius: 3px;
+}
+
+/* ---------- Front grid ---------- */
+@media (min-width: 851px) {
+  .site:not(.is-compact) .shrimp-front { grid-template-columns: minmax(0, 3fr) minmax(245px, 1fr); gap: 28px; }
+}
+
+/* ---------- Lead ---------- */
+.site .shrimp-news .lead .hero-image { border-radius: 0; }
+
+/* ---------- Latest news ---------- */
+.site .latest-news-section { padding-top: 10px; border-top: 2px solid var(--line); }
+.site .reference-section-heading {
+  display: flex; align-items: center; gap: clamp(10px, 2vw, 22px);
+  min-height: 40px; margin: 0 0 12px;
+}
+.site .reference-section-heading::after {
+  content: ""; order: 1; flex: 1 1 12px; min-width: 10px;
+  border-top: 1px solid var(--line);
+}
+.site .reference-section-heading h3 {
+  margin: 0; color: var(--ink);
+  font: 800 .875rem/1.15 var(--sans); letter-spacing: .11em; text-transform: uppercase;
+}
+.site .reference-section-heading a {
+  order: 2; display: inline-flex; align-items: center;
+  min-height: 40px; padding: 0 11px;
+  border: 1px solid var(--line); border-radius: 4px;
+  color: var(--accent); text-decoration: none; white-space: nowrap;
+  font: 800 .8125rem/1.25 var(--sans); letter-spacing: .065em; text-transform: uppercase;
+}
+.site .reference-section-heading a:hover,
+.site .reference-section-heading a:focus-visible {
+  border-color: var(--accent); background: var(--wash); text-decoration: underline;
+}
+.site .latest-news-item {
+  gap: 12px; padding: 14px 0;
+  border-top: 1px solid var(--line); border-bottom: 0;
+}
+.site .latest-news-item:last-child { padding-bottom: 0; }
+.site .latest-news-image { background: var(--wash); }
+.site .latest-news-item h4 { font-weight: 600; }
+
+/* ---------- Farmer stories ---------- */
+.site .farmer-stories-section { padding-top: 10px; }
+.site .farmer-stories-section .section-head { margin-bottom: 7px; }
+.site .farmer-story-card { display: grid; align-content: start; gap: 6px; }
+.site .farmer-story-image img {
+  width: 100%; aspect-ratio: 1.7; object-fit: cover; border-radius: 0; background: #d7e7ef;
+}
+.site .farmer-story-category { margin: 0; line-height: 1.4; }
+.site .farmer-story-card h4 {
+  margin: 0; font-size: clamp(1.125rem, 1.85vw, 1.425rem); font-weight: 600; line-height: 1.2;
+}
+.site .farmer-story-card h4 a { color: var(--ink); }
+.site .farmer-story-credit {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+  margin: 0; font-size: 12px; line-height: 1.5;
+}
+.site .farmer-story-credit time { color: var(--muted); font-size: 12px; }
+.site .farmer-story-credit a {
+  display: flex; align-items: center; min-height: 28px;
+  color: var(--ink); font-size: 12px; font-weight: 750;
+  text-decoration: underline; text-underline-offset: .2em;
+}
+
+/* ---------- Rail ---------- */
+.site .guide-promo .outline-action { color: #85271f; }
+.site .shrimp-rail .ranked-stories {
+  padding: 14px; background: var(--wash); border-top: 2px solid var(--accent);
+}
+.site .ranked-stories-heading {
+  display: flex; align-items: center; gap: clamp(10px, 2vw, 22px);
+  min-height: 40px; margin: 0 0 12px;
+}
+.site .ranked-stories-heading h3 { color: var(--ink); }
+.site .ranked-stories .story-list { margin: 0; padding: 0; }
+.site .ranked-stories .story-list li { border-top: 0; padding-block: 11px; }
+.site .ranked-stories .story-list li + li { border-top: 1px solid var(--line); }
+.site .ranked-stories .story-list .thumb { display: none; }
+.site .ranked-stories .row-copy { color: var(--ink); }
+.site .ranked-stories .row-meta { margin: 0; color: var(--muted); }
+.site .ranked-stories .story-list .byline, .site .ranked-stories .story-list .byline-compact {
+  min-height: 28px; align-items: center; color: var(--ink);
+  font-size: 12px; font-weight: 750; line-height: 1.5;
+}
+/* Keep the prototype's link hover colour on Most read bylines. */
+.site .ranked-stories .story-list :is(.byline, .byline-compact):hover { color: var(--accent); }
+
+/* ---------- Founders' messages ---------- */
+.site #founders-messages .section-head { margin-bottom: 12px; }
+.site #founders-messages .contributor-grid { gap: 12px; }
+
+
+/* ---------- Tel-Aqua promo (reference .product-promo look) ---------- */
+.site .shrimp-followup .sponsor.sponsor-banner { padding: 0; border: 0; background: none; margin-top: 28px; }
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner {
+  position: relative; isolation: isolate; display: grid; align-items: center;
+  min-height: clamp(340px, 32vw, 430px); padding: 0;
+  border-radius: 4px; overflow: hidden;
+  background-color: #0e3146; background-size: cover; background-position: right 12%;
+  color: #fff;
+}
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #143955 0%, rgb(20 57 85 / 92%) 29%, rgb(20 57 85 / 79%) 41%, rgb(20 57 85 / 18%) 52%, transparent 57%);
+}
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner:hover { color: #fff; }
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner-copy {
+  max-width: min(50%, 630px); padding: clamp(20px, 4.4vw, 56px); gap: 0;
+}
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner-headline {
+  margin: 0 0 8px; color: #fff;
+  font: 800 clamp(27px, 3.5vw, 47px)/1.08 var(--sans);
+  text-transform: none !important; letter-spacing: normal !important; text-wrap: balance;
+}
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner-offer { color: #e5f2fa; font-size: 16px; font-weight: 400; line-height: 1.5; }
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner-deal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 13px; margin: 12px 0 16px; }
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner-price {
+  color: #fff; font: 800 clamp(26px, 4vw, 43px)/1.1 var(--offer-font, var(--sans));
+  font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
+}
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner-code {
+  padding: 6px 8px; border: 0; border-radius: 4px;
+  background: var(--telaqua-display-green, #8ce96e); color: #102337;
+  font: 650 .875rem/1.25 var(--sans);
+}
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner-code strong { font-weight: 800; }
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 17px; }
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner-cta {
+  display: inline-flex; align-items: center; min-height: 37px; margin: 0; padding: 3px 9px;
+  border: 1px solid var(--telaqua-meter-orange, #fc6404); border-radius: 0;
+  background: var(--telaqua-meter-orange, #fc6404); color: #fff; box-shadow: none;
+  font: 800 1.1875rem/1.25 var(--sans); letter-spacing: .065em !important; text-transform: uppercase !important;
+}
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner:hover .ad-banner-cta { background: #d64e00; }
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner-secondary {
+  color: #fff; font: 650 .875rem/1.25 var(--sans);
+  text-decoration: underline; text-underline-offset: .2em;
+}
+
+/* ---------- Newsletter (reference .shrimp-brief) ---------- */
+.site section#newsletter.sign-up {
+  height: auto; min-height: 0;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+  align-items: center; gap: clamp(14px, 4vw, 52px);
+  padding: clamp(20px, 4vw, 46px);
+  border: 1px solid #d6e6ef; border-radius: clamp(14px, 2vw, 25px);
+  background: linear-gradient(125deg, #f9fcfd 22%, #edf7fb 74%, #e4f2fa);
+  color: #123656;
+}
+.site #newsletter .newsletter-copy .section-head { display: block; margin: 0; }
+.site #newsletter .newsletter-eyebrow {
+  margin: 0; color: #a13b22; font: 800 12px/1.4 var(--sans);
+  letter-spacing: .18em; text-transform: uppercase;
+}
+.site #newsletter h3 {
+  margin: 4px 0 8px; color: #123656;
+  font-size: clamp(1.7rem, 3.2vw, 2.36rem); font-weight: 800; line-height: 1.12;
+}
+.site #newsletter .newsletter-copy > p:last-child {
+  margin: 0; color: #344e63; font-size: .9375rem; line-height: 1.5;
+}
+.site #newsletter .newsletter-prompt {
+  margin: 0 0 10px; color: #344e63; font-size: .875rem; font-weight: 650; line-height: 1.5;
+}
+.site #newsletter .email-field { display: flex; gap: 8px; }
+.site #newsletter .email-field input {
+  flex: 1 1 auto; min-height: 48px; padding: 4px 12px;
+  border: 1px solid #9bb6ca; border-radius: 12px;
+  background: #fff; color: #123656; font: 400 16px/1.5 var(--sans);
+}
+.site #newsletter .email-field button {
+  min-height: 48px; padding: 1px 15px;
+  border: 1px solid var(--accent); border-radius: 12px;
+  background: #c64225; color: #fff;
+  font: 800 .95625rem/1.5 var(--sans); letter-spacing: 0; text-transform: none;
+}
+.site #newsletter .email-field button:hover { filter: brightness(.9); }
+@media (max-width: 620px) {
+  .site section#newsletter.sign-up { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 355px) {
+  .site #newsletter .email-field { flex-direction: column; }
+}
+
+/* ---------- Footer ---------- */
+/* Footer styles now come from the prototype's publication-layout.css rules. */
+
+/* Newsletter animated border trace and wash, as in the reference .shrimp-brief */
+.site section#newsletter.sign-up::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--brief-trace-angle, 25deg),
+    transparent 0deg 42deg, #0785ab 66deg, #57c7e1 105deg, transparent 138deg 218deg,
+    #ef754f 250deg, transparent 278deg 360deg);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude; pointer-events: none;
+}
+.site section#newsletter.sign-up::after {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background: radial-gradient(ellipse at 82% 100%, rgb(63 162 203 / 12%), transparent 54%);
+  opacity: .6; pointer-events: none;
+}
+
+/* Clear grid placement and fixed ratios left over from earlier layouts. */
+.site section#newsletter.sign-up > * { grid-area: auto; grid-row: auto; grid-column: auto; }
+.site .shrimp-followup .sponsor.sponsor-banner .ad-banner { aspect-ratio: auto; }
+
+@media (max-width: 570px) {
+  .site .shrimp-followup .sponsor.sponsor-banner .ad-banner { min-height: 0; align-items: end; }
+  .site .shrimp-followup .sponsor.sponsor-banner .ad-banner::before {
+    background: linear-gradient(180deg, transparent 20%, #143955 62%);
+  }
+  .site .shrimp-followup .sponsor.sponsor-banner .ad-banner-copy { max-width: 100%; padding-top: clamp(190px, 62vw, 270px); }
+}
+
+/* Founders' messages: ruled heading and underlined names, as in the reference. */
+.site #founders-messages .section-head {
+  display: flex; align-items: center; gap: clamp(10px, 2vw, 22px);
+}
+.site #founders-messages .section-head::after {
+  content: ""; order: 1; flex: 1 1 12px; min-width: 10px; border-top: 1px solid var(--line);
+}
+
+/* ---------- Responsive details measured at 390px ---------- */
+.site .latest-news-item { grid-template-columns: clamp(62px, 10vw, 122px) minmax(0, 1fr); }
+.site #newsletter .email-field { flex-direction: row; }
+.site #newsletter .email-field button { flex: none; width: auto; }
+@media (max-width: 700px) {
+  .site .market-ticker .ticker-updated { max-width: 134px; font-size: 11px; line-height: 1.4; }
+}
+@media (max-width: 850px) {
+  .site.is-compact .masthead { padding: 10px 12px; }
+}
+@media (max-width: 355px) {
+  .site #newsletter .email-field { flex-direction: column; }
+}
+.site .latest-news-section .latest-news-image { width: auto; }
+.site .latest-news-section .latest-news-image { height: auto; aspect-ratio: 1.45; }
+.site .lead .byline { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: .07em; }
+
+/* ---------- Section archive pages (Latest News, Farming, Feed, Markets, Technology) ---------- */
+.site .page-title .label { font-size: 11px; line-height: 1.4; letter-spacing: .06em; }
+.site .archive-feature > a { display: block; min-width: 0; }
+.site .archive-feature .archive-media { width: 100%; height: auto; object-fit: cover; }
+.site .archive-story-list .byline,
+.site .archive-story-list .byline-compact {
+  margin: 0; padding: 0; min-height: 28px; align-items: center;
+  font-size: 12px; font-weight: 750; line-height: 1.5; white-space: normal; text-align: left;
+}
+.site .archive-pagination button.outline-action { background: transparent; cursor: pointer; }
+/* Archive rows keep their author link on phones, as in the prototype. */
+.site.is-compact .archive-story-list .byline-compact { display: flex; grid-column: 2; justify-self: start; }
+/* "Browse the original publication" button, as in the prototype. */
+.site .original-publication { display: inline-flex; align-items: center; min-height: 44px; }
+.site .archive-pagination + .original-publication { margin-top: 0; }
+.site .archive-story-list + .original-publication { margin-top: 18px; }
+
+.site .district-fallback-note { margin-top: 10px; font-weight: 700; color: var(--ink); }
