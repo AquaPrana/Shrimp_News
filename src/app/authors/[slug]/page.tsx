@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SectionHead, articleDate, authorSlug } from "@/components/structure/page-parts";
 import { PagedStories } from "@/components/structure/section-archive";
-import { getAllPublishedArticles } from "@/lib/all-published-articles";
+import { getAllArticleList } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -11,7 +11,7 @@ export const revalidate = 0;
 type Props = { params: Promise<{ slug: string }> };
 
 async function findAuthor(slug: string) {
-  const articles = await getAllPublishedArticles();
+  const articles = await getAllArticleList();
   const byAuthor = articles.filter((article) => article.author && authorSlug(article.author) === slug);
   return { name: byAuthor[0]?.author, articles: byAuthor };
 }

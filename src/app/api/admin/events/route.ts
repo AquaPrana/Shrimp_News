@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { verifyAdminApi } from "@/lib/admin-auth";
+import { refreshPublicData } from "@/lib/public-data";
 import { validateEventInput } from "@/lib/event-validation";
 import { logDatabaseError, prisma, prismaErrorCode } from "@/lib/prisma";
 
@@ -76,6 +77,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "An event with this slug already exists." }, { status: 409 });
     }
     const event = await prisma.event.create({ data: validated.value });
+    refreshPublicData("public-events");
     return NextResponse.json({ message: "Event created successfully.", event }, { status: 201 });
   } catch (error) {
     logDatabaseError("admin.events.create", error);

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyAdminApi } from "@/lib/admin-auth";
+import { refreshPublicData } from "@/lib/public-data";
 import { logDatabaseError, prisma } from "@/lib/prisma";
 import { ensureTickerMeta, validateTickerItemInput } from "@/lib/ticker";
 import { normalizeTickerItemType } from "@/lib/market-data/client";
@@ -79,6 +80,7 @@ export async function POST(request: Request) {
         sortOrder: validated.value.displayOrder,
       },
     });
+    refreshPublicData("public-ticker");
     return NextResponse.json(
       { success: true, item, message: "Ticker item added successfully." },
       { status: 201 },

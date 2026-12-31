@@ -1,18 +1,17 @@
 import { CategoryArticlesView } from "@/components/articles/category-articles-view";
-import { getAllPublishedArticles } from "@/lib/all-published-articles";
-import { getPublishedArticles } from "@/lib/public-articles";
+import { getAllArticleList, getArticleList } from "@/lib/public-data";
 import { selectMostRead } from "@/components/structure/most-read";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function HealthPage() {
-  const articles = await getAllPublishedArticles({
+  const articles = await getAllArticleList({
     topic: "shrimp-health",
   });
 
   // Site-wide "Most read" stories for the side column (same choice as the homepage).
-  const mostRead = selectMostRead(await getPublishedArticles({ limit: 100 }));
+  const mostRead = selectMostRead(await getArticleList({ limit: 100 }));
 
   return (
     <CategoryArticlesView

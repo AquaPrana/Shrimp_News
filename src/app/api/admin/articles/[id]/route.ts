@@ -1,6 +1,7 @@
 import { validateArticlePublication } from "@/lib/article-publication";
 import { NextResponse } from "next/server";
 import { verifyAdminApi } from "@/lib/admin-auth";
+import { refreshPublicData } from "@/lib/public-data";
 import { logDatabaseError, prisma, prismaErrorCode } from "@/lib/prisma";
 import { validatePrismaArticleInput } from "@/lib/validation";
 import { preserveExistingArticleContent } from "@/lib/article-content";
@@ -69,6 +70,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
       where: { id },
       data: { ...validated.value, ...publication.value },
     });
+    refreshPublicData("public-articles");
     return NextResponse.json({
       message: publication.value.scheduledAt && !publication.value.isPublished
           ? "Article scheduled successfully."
@@ -105,6 +107,7 @@ export async function DELETE(request: Request, { params }: RouteContext) {
     if (!existing) return NextResponse.json({ error: "Article not found." }, { status: 404 });
 
     await prisma.article.delete({ where: { id } });
+    refreshPublicData("public-articles");
 
     return NextResponse.json({ message: "Article deleted successfully." });
   } catch (error) {

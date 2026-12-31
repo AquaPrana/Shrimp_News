@@ -406,6 +406,17 @@ export async function queryPublishedArticles(
   ).slice(skip, skip + limit);
 }
 
+/** The published articles matching a search, best match first and newest first within each group. */
+export function searchArticles(articles: PublicArticle[], query: string): PublicArticle[] {
+  const rawQuery = query.trim();
+  if (!rawQuery) return articles;
+  return articles
+    .map((article) => ({ article, score: publicSearchScore(article, rawQuery) }))
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score || sortPublishedArticlesDesc(a.article, b.article))
+    .map((entry) => entry.article);
+}
+
 function fixedFeatureArticleBySlug(slug: string) {
   const base = baseSlug(slug);
   return (
@@ -424,23 +435,27 @@ export async function getPublishedArticles(
   }
 }
 
+/** One published article, or null when there is none. Throws when the database cannot be read. */
+export async function queryPublishedArticleBySlug(slug: string): Promise<PublicArticle | null> {
+  const fixed = fixedFeatureArticleBySlug(slug);
+  if (fixed) {
+    const stored = await prisma.article.findUnique({
+      where: { slug: fixed.slug },
+      select: { isPublished: true, scheduledAt: true },
+    });
+    return stored && articleStatus(stored) !== "published" ? null : fixed;
+  }
+  const source = await prisma.article.findFirst({
+    where: { AND: [publicArticleWhere()], slug },
+  });
+  return source ? mapPublicArticle(source) : null;
+}
+
 export async function getPublishedArticleBySlug(
   slug: string,
 ): Promise<PublicArticle | null> {
-  const fixed = fixedFeatureArticleBySlug(slug);
   try {
-    if (fixed) {
-      const stored = await prisma.article.findUnique({
-        where: { slug: fixed.slug },
-        select: { isPublished: true, scheduledAt: true },
-      });
-      return stored && articleStatus(stored) !== "published" ? null : fixed;
-    }
-    const source = await prisma.article.findFirst({
-      where: { AND: [publicArticleWhere()], slug },
-    });
-    if (!source) return null;
-    return mapPublicArticle(source);
+    return await queryPublishedArticleBySlug(slug);
   } catch (error) {
     logDatabaseError("public-articles.get", error);
     return null;

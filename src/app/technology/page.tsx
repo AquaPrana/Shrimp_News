@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CategoryArticlesView } from "@/components/articles/category-articles-view";
-import { getAllPublishedArticles } from "@/lib/all-published-articles";
-import { getPublishedArticles } from "@/lib/public-articles";
+import { getAllArticleList, getArticleList } from "@/lib/public-data";
 import { selectMostRead } from "@/components/structure/most-read";
 
 export const metadata: Metadata = { title: "Technology | Shrimp.News" };
@@ -26,13 +25,13 @@ const TECHNOLOGY_CATEGORIES = new Set(["Technology & Equipment", "Research & Inn
 async function TechnologyArticles({ topic }: { topic: string }) {
   const articles =
     topic === "research"
-      ? await getAllPublishedArticles({ topic })
-      : (await getAllPublishedArticles()).filter(
+      ? await getAllArticleList({ topic })
+      : (await getAllArticleList()).filter(
           (article) => TECHNOLOGY_CATEGORIES.has(article.category) || TECHNOLOGY_HEADLINE.test(article.title),
         );
 
   // Site-wide "Most read" stories for the side column (same choice as the homepage).
-  const mostRead = selectMostRead(await getPublishedArticles({ limit: 100 }));
+  const mostRead = selectMostRead(await getArticleList({ limit: 100 }));
 
   return (
     <CategoryArticlesView

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DistrictIndex } from "@/components/structure/district-views";
-import { getAllPublishedArticles } from "@/lib/all-published-articles";
+import { getAllArticlesWithContent } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -11,6 +11,6 @@ export const metadata: Metadata = {
 };
 
 export default async function AndhraPradeshPage() {
-  const articles = await getAllPublishedArticles();
+  const articles = await getAllArticlesWithContent();
   return <DistrictIndex articles={articles} />;
 }

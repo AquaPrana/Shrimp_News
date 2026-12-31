@@ -4,8 +4,9 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, type ReactNode } from "react";
 import { LanguageContentTranslator } from "@/components/layout/language-content-translator";
 import { PageShare } from "@/components/layout/page-share";
-import { TelAquaPopup, TelAquaSideAds } from "@/components/layout/telaqua-ads";
+import { TelAquaFlowAds, TelAquaPopup, TelAquaSideAds } from "@/components/layout/telaqua-ads";
 import { useLanguage } from "@/context/language-context";
+import { originalImage } from "@/lib/image-props";
 
 /** Prototype screens with their own Telugu copy (no translation note in Telugu). */
 const TELUGU_SCREENS = ["/andhra-pradesh", "/disease-guide", "/water-quality"];
@@ -49,7 +50,16 @@ export function SiteFrame({
 
     // Images that fail to load inside the page content are hidden, as in the prototype.
     const hideBrokenImage = (event: Event) => {
-      if (event.target instanceof HTMLImageElement && event.target.closest("main")) event.target.hidden = true;
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement) || !image.closest("main")) return;
+      // If only the resized copy fails, show the uploaded photo itself.
+      const original = originalImage(image.src);
+      if (original) {
+        image.removeAttribute("srcset");
+        image.src = original;
+      } else {
+        image.hidden = true;
+      }
     };
     // Clicking elsewhere closes the language menu, the share menu and header search results.
     const closeMenus = (event: MouseEvent) => {
@@ -96,6 +106,7 @@ export function SiteFrame({
         {children}
         {!isAdmin ? <TelAquaSideAds isHome={isHome} /> : null}
       </main>
+      {!isAdmin ? <TelAquaFlowAds /> : null}
       {!isAdmin ? <TelAquaPopup /> : null}
       {footer}
     </div>

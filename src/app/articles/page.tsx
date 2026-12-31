@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ArticlesPageClient } from "@/components/articles/articles-page-client";
 import { normalizeArticleTopic } from "@/lib/public-articles-shared";
-import { getAllPublishedArticles } from "@/lib/all-published-articles";
+import { getAllArticleList, searchPublishedArticles } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -19,10 +19,7 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
   const { topic: topicParam, q: qParam } = await searchParams;
   const topic = normalizeArticleTopic(topicParam);
   const q = qParam?.trim() || null;
-  const articles = await getAllPublishedArticles({
-    topic,
-    q,
-  });
+  const articles = q ? await searchPublishedArticles(q, { topic }) : await getAllArticleList({ topic });
 
   return (
     <ArticlesPageClient

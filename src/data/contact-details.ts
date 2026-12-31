@@ -2,6 +2,8 @@
 export const CONTACT_EMAIL = "info@shrimp.news";
 export const CONTACT_PHONE = "+91 7075527682";
 export const CONTACT_PHONE_LINK = "+917075527682";
+/** Company WhatsApp chat (contact only; article sharing is in lib/share-links.ts). */
+export const CONTACT_WHATSAPP_LINK = "https://wa.me/917075527682";
 export const CONTACT_ADDRESS =
   "Myrah Avenue, 4D, Siddhi Vinayak Nagar, Ayyappa Society, Madhapur, Hyderabad, Telangana 500081, India.";
 

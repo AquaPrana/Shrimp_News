@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { CategoryArticlesView } from "@/components/articles/category-articles-view";
-import { getAllPublishedArticles } from "@/lib/all-published-articles";
-import { getPublishedArticles } from "@/lib/public-articles";
+import { getAllArticleList, getArticleList } from "@/lib/public-data";
 import { sectionForCategory } from "@/data/shrimp-structure";
 import { selectMostRead } from "@/components/structure/most-read";
 
@@ -13,12 +12,12 @@ export const revalidate = 0;
 export default async function MarketsIndustryPage() {
   // Every story the site labels "Markets": Markets & Industry, Shrimp Prices and
   // Domestic Consumption, so the older price and consumption stories are listed too.
-  const articles = (await getAllPublishedArticles()).filter(
+  const articles = (await getAllArticleList()).filter(
     (article) => sectionForCategory(article.category) === "Markets",
   );
 
   // Site-wide "Most read" stories for the side column (same choice as the homepage).
-  const mostRead = selectMostRead(await getPublishedArticles({ limit: 100 }));
+  const mostRead = selectMostRead(await getArticleList({ limit: 100 }));
 
   return (
     <CategoryArticlesView

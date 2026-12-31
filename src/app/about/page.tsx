@@ -5,6 +5,7 @@ import { useState } from "react";
 import { RuledHeading } from "@/components/structure/page-parts";
 import { useLanguage } from "@/context/language-context";
 import { useUi } from "@/hooks/use-ui";
+import { imageProps } from "@/lib/image-props";
 
 const EDITORIAL_EMAIL = "info@shrimp.news";
 const CONTACT_PHONE = "+91 7075527682";
@@ -71,10 +72,10 @@ const editorialTeam = [
     bio: "Leads editorial planning, research and content development. Covers fisheries, aquaculture, shrimp farming and seafood markets. Focused on accurate and industry-driven journalism.",
   },
   {
-    name: "Sruthi Vallabdas",
-    role: "Sales Lead | M.Sc. Fisheries Science",
+    name: "Sai Sruthi Vallabdas",
+    role: "Lead, Department of Farmer Care | M.Sc. Fisheries Science",
     image: "/images/team/sruthi-vallabdas.jpg",
-    bio: "Leads business development, strategic partnerships, and executive client engagement—connecting feed, hatchery, and aqua-tech brands with key industry decision-makers to deliver measurable visibility and sustained revenue expansion.",
+    bio: "A fisheries professional in Farmer Care at Fishery.News. She connects with farmers, understands their challenges, answers queries and provides information and support. She is passionate about farmer engagement and growing the aquaculture and fisheries community through communication and knowledge sharing.",
   },
 ];
 
@@ -116,7 +117,7 @@ export default function AboutPage() {
           </nav>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/about/shrimp-harvest.jpg" alt="Farmers harvesting shrimp with nets in a pond" width={1400} height={1050} />
+        <img {...imageProps("/images/about/shrimp-harvest.jpg", "(max-width: 820px) 100vw, 620px")} alt="Farmers harvesting shrimp with nets in a pond" width={1400} height={1050} />
       </section>
 
       <section className="rule-section about-coverage">
@@ -133,7 +134,7 @@ export default function AboutPage() {
             <article key={founder.slug} className="about-founder-detail" id={founder.slug} tabIndex={-1}>
               <header className="about-founder-heading">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={founder.image} alt={founder.name} width={88} height={88} loading="lazy" />
+                <img {...imageProps(founder.image, "88px")} alt={founder.name} width={88} height={88} loading="lazy" />
                 <div>
                   <p className="label">{index === 0 ? sectionLabels.founderRole : sectionLabels.coFounderRole}</p>
                   <h4>{founder.name}</h4>
@@ -170,7 +171,7 @@ export default function AboutPage() {
             <article key={member.role} className="about-team-card">
               <header>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={member.image} alt={member.name || member.role} width={90} height={90} loading="lazy" />
+                <img {...imageProps(member.image, "90px")} alt={member.name || member.role} width={90} height={90} loading="lazy" />
                 <div>
                   {member.name ? (
                     <>

@@ -90,7 +90,7 @@ export function mapEventToPublic(event: PrismaEvent): PublicEvent {
   };
 }
 
-function fallbackPublishedEvents(): PublicEvent[] {
+export function fallbackPublishedEvents(): PublicEvent[] {
   return fallbackEvents.map((event, displayOrder) => ({
     ...event,
     isFeatured: displayOrder === 0,
@@ -98,13 +98,18 @@ function fallbackPublishedEvents(): PublicEvent[] {
   }));
 }
 
+/** Published events. Throws when the database cannot be read. */
+export async function queryPublishedEvents(): Promise<PublicEvent[]> {
+  const rows = await prisma.event.findMany({
+    where: { status: "published" },
+    orderBy: [{ displayOrder: "asc" }, { startDate: "asc" }, { id: "asc" }],
+  });
+  return rows.map(mapEventToPublic);
+}
+
 export async function getPublishedEvents(): Promise<PublicEvent[]> {
   try {
-    const rows = await prisma.event.findMany({
-      where: { status: "published" },
-      orderBy: [{ displayOrder: "asc" }, { startDate: "asc" }, { id: "asc" }],
-    });
-    return rows.map(mapEventToPublic);
+    return await queryPublishedEvents();
   } catch (error) {
     logDatabaseError("events.public", error);
     return fallbackPublishedEvents();

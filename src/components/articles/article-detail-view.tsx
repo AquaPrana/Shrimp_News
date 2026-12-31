@@ -1,6 +1,5 @@
 "use client";
 
-import { TelAquaInlineAd } from "@/components/layout/telaqua-ads";
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { ArticleContentBody } from "@/components/articles/article-content-body";
@@ -21,6 +20,7 @@ import {
 } from "@/data/shrimp-structure";
 import type { PublicArticle } from "@/lib/article-types";
 import { trackEvent } from "@/lib/analytics";
+import { imageProps } from "@/lib/image-props";
 
 type ArticleDetailViewProps = {
   slug: string;
@@ -73,7 +73,8 @@ export function ArticleDetailView({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 className="article-image story-image"
-                src={article.featuredImageUrl}
+                {...imageProps(article.featuredImageUrl, "(max-width: 940px) 100vw, 900px")}
+                fetchPriority="high"
                 alt={article.featuredImageAlt || article.title}
                 loading="eager"
                 decoding="async"
@@ -86,7 +87,6 @@ export function ArticleDetailView({
       <section className="article-copy" id="article-body" lang="en">
         {customBody ? customBody : <ArticleContentBody content={article.content} />}
       </section>
-      <TelAquaInlineAd />
 
       {related.length > 0 ? (
         <section className="rule-section">

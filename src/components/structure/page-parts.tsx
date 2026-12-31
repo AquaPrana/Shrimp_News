@@ -13,6 +13,7 @@ import {
   type GuideLanguage,
 } from "@/data/shrimp-structure";
 import type { PublicArticle } from "@/lib/article-types";
+import { imageProps } from "@/lib/image-props";
 import { baseSlug } from "@/lib/public-articles-shared";
 
 export function dateLabel(date: string | null | undefined) {
@@ -111,7 +112,7 @@ export function StoryList({
         {showPhotos && item.image ? (
           <span className="latest-thumbnail" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="latest-photo story-image" src={item.image} alt={item.title} loading="lazy" decoding="async" />
+            <img className="latest-photo story-image" {...imageProps(item.image, archive ? "210px" : "130px")} alt={item.title} loading="lazy" decoding="async" />
           </span>
         ) : archive ? (
           <span className="archive-thumbnail-fallback" aria-hidden="true">SN</span>
@@ -222,7 +223,7 @@ export function FeatureStory({ article, label }: { article: PublicArticle; label
         // eslint-disable-next-line @next/next/no-img-element
         <img
           className="feature-media story-image"
-          src={article.featuredImageUrl}
+          {...imageProps(article.featuredImageUrl, "(max-width: 820px) 100vw, 240px")}
           alt={article.featuredImageAlt || article.title}
           loading="lazy"
           decoding="async"

@@ -107,9 +107,11 @@ test("built-in feature cannot bypass a stored draft or future schedule", async (
 
 test("cron route fails closed and calls the publisher only with a valid secret", async () => {
   let calls = 0;
+  const refreshed: string[] = [];
   const dependencies = {
     "next/server": { NextResponse: { json: (body: unknown, init?: ResponseInit) => new Response(JSON.stringify(body), init) } },
     "@/lib/publish-scheduled-articles": { publishScheduledArticles: async () => { calls++; return 2; } },
+    "@/lib/public-data": { refreshPublicData: (tag: string) => refreshed.push(tag) },
     "@/lib/prisma": { logDatabaseError: () => {} },
   };
   const path = "src/app/api/cron/publish-articles/route.ts";
@@ -123,4 +125,5 @@ test("cron route fails closed and calls the publisher only with a valid secret",
   assert.equal(result.status, 200);
   assert.deepEqual(await result.json(), { success: true, published: 2 });
   assert.equal(calls, 1);
+  assert.deepEqual(refreshed, ["public-articles"]);
 });

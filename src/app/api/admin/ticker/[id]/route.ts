@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyAdminApi } from "@/lib/admin-auth";
+import { refreshPublicData } from "@/lib/public-data";
 import { logDatabaseError, prisma, prismaErrorCode } from "@/lib/prisma";
 import { validateTickerItemInput } from "@/lib/ticker";
 
@@ -31,6 +32,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
       where: { id },
       data: { ...validated.value, sortOrder: validated.value.displayOrder },
     });
+    refreshPublicData("public-ticker");
     return NextResponse.json({ success: true, item, message: "Ticker item updated successfully." });
   } catch (error) {
     logDatabaseError("admin.ticker.update", error);
@@ -45,6 +47,7 @@ export async function DELETE(request: Request, { params }: RouteContext) {
   try {
     const { id } = await params;
     await prisma.tickerItem.delete({ where: { id } });
+    refreshPublicData("public-ticker");
     return NextResponse.json({ success: true, message: "Ticker item deleted successfully." });
   } catch (error) {
     logDatabaseError("admin.ticker.delete", error);

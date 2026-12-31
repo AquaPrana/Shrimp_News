@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { StoryRow } from "@/components/structure/page-parts";
+import { imageProps } from "@/lib/image-props";
 
 /**
  * Story panel that fills whatever height its column has left: it shows as many of the
@@ -46,7 +47,7 @@ export function FitStories({ title, stories }: { title: string; stories: StoryRo
             <li key={story.key}>
               <Link href={story.href ?? "/articles"}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {story.image ? <img src={story.image} alt="" loading="lazy" /> : null}
+                {story.image ? <img {...imageProps(story.image, "66px")} alt="" loading="lazy" /> : null}
                 <span>
                   <strong>{story.title}</strong>
                   {story.meta ? <small>{story.meta}</small> : null}

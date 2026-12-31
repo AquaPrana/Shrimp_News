@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { WaterQualityPage } from "@/components/structure/guide-views";
 import { WATER_QUALITY_KEYWORDS, articleMatchesKeywords, parseGuideLanguage } from "@/data/shrimp-structure";
-import { getAllPublishedArticles } from "@/lib/all-published-articles";
+import { getAllArticleList } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -18,7 +18,7 @@ export default async function WaterQualityIndexPage({
 }) {
   const language = parseGuideLanguage((await searchParams).lang);
   // Published coverage: the site's articles whose titles are about pond water.
-  const coverage = (await getAllPublishedArticles())
+  const coverage = (await getAllArticleList())
     .filter((article) =>
       articleMatchesKeywords({ title: article.title, excerpt: "", content: "" }, WATER_QUALITY_KEYWORDS),
     );

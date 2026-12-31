@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DiseaseEntry } from "@/components/structure/guide-views";
 import { DISEASE_TOPICS, articleMatchesKeywords, parseGuideLanguage } from "@/data/shrimp-structure";
-import { getAllPublishedArticles } from "@/lib/all-published-articles";
+import { getAllArticlesWithContent } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -27,7 +27,7 @@ export default async function DiseaseEntryPage({ params, searchParams }: Props) 
   const topic = findTopic((await params).topic);
   if (!topic) notFound();
   const language = parseGuideLanguage((await searchParams).lang);
-  const related = (await getAllPublishedArticles())
+  const related = (await getAllArticlesWithContent())
     .filter((article) => articleMatchesKeywords(article, topic.keywords));
   return <DiseaseEntry topic={topic} language={language} related={related} />;
 }

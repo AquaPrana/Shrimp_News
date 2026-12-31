@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyAdminApi } from "@/lib/admin-auth";
+import { refreshPublicData } from "@/lib/public-data";
 import { logDatabaseError, prisma } from "@/lib/prisma";
 
 export const runtime = "nodejs";
@@ -31,6 +32,7 @@ export async function PATCH(request: Request) {
         data: { displayOrder: item.displayOrder, sortOrder: item.displayOrder },
       }),
     ));
+    refreshPublicData("public-ticker");
     return NextResponse.json({ success: true, message: "Ticker order saved successfully." });
   } catch (error) {
     logDatabaseError("admin.ticker.reorder", error);

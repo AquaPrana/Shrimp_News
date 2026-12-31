@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { WaterQualityPage } from "@/components/structure/guide-views";
 import { WATER_QUALITY_KEYWORDS, WATER_QUALITY_TOPICS, articleMatchesKeywords, parseGuideLanguage } from "@/data/shrimp-structure";
-import { getAllPublishedArticles } from "@/lib/all-published-articles";
+import { getAllArticleList } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -24,7 +24,7 @@ export default async function WaterQualityEntryPage({ params, searchParams }: Pr
   if (!topic) notFound();
   const language = parseGuideLanguage((await searchParams).lang);
   // All water-quality stories; the page splits them into pH and dissolved-oxygen coverage.
-  const coverage = (await getAllPublishedArticles()).filter((article) =>
+  const coverage = (await getAllArticleList()).filter((article) =>
     articleMatchesKeywords({ title: article.title, excerpt: "", content: "" }, WATER_QUALITY_KEYWORDS),
   );
   return <WaterQualityPage entry={topic} language={language} coverage={coverage} />;

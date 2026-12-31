@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { articleDate, articleHref, dateLabel } from "@/components/structure/page-parts";
 import type { PublicArticle } from "@/lib/article-types";
+import { imageProps } from "@/lib/image-props";
 
 /** One story row of the prototype's `shrimp-desk` (lead = large photo, others = thumbnail). */
 export function DeskStory({ article, lead = false }: { article: PublicArticle; lead?: boolean }) {
@@ -14,9 +15,10 @@ export function DeskStory({ article, lead = false }: { article: PublicArticle; l
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className={lead ? "shrimp-story-hero story-image" : "shrimp-story-thumbnail story-image"}
-            src={image}
+            {...imageProps(image, lead ? "(max-width: 820px) 100vw, 780px" : "210px")}
             alt={article.featuredImageAlt || article.title}
             loading={lead ? "eager" : "lazy"}
+            fetchPriority={lead ? "high" : undefined}
             decoding="async"
           />
         </Link>

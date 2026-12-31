@@ -1203,12 +1203,12 @@ aside.page-share .share-channel:focus-visible { outline: 2px solid #15374c; outl
   .site .telaqua-side-ads[data-slots="1"] .telaqua-side-top { top: 28px; }
 }
 @media (min-width: 1860px) { .site .telaqua-side-ads { width: 220px; left: calc(100% + 24px); } }
-.site .telaqua-side-ad > a {
+.site .telaqua-side-ad > .telaqua-ad-card {
   display: block; overflow: hidden; border: 1px solid #d5e0e6; border-radius: 8px;
   background: #0e3146; color: #fff; text-decoration: none; box-shadow: 0 6px 18px rgb(14 49 70 / 12%);
   transition: transform .15s ease, box-shadow .15s ease;
 }
-.site .telaqua-side-ad > a:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(14 49 70 / 20%); color: #fff; }
+.site .telaqua-side-ad > .telaqua-ad-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(14 49 70 / 20%); color: #fff; }
 .site .telaqua-side-ad img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: right center; background: #dfe8ec; }
 .site .telaqua-ad-body { display: grid; gap: 6px; padding: 12px 14px 14px; }
 .site .telaqua-ad-title { font: 800 17px/1.2 var(--sans); color: #fff; }
@@ -1231,7 +1231,7 @@ aside.page-share .share-channel:focus-visible { outline: 2px solid #15374c; outl
   position: relative; width: min(440px, 100%); padding: 14px 14px 16px; border-radius: 12px;
   background: #fff; box-shadow: 0 24px 60px rgb(0 0 0 / 35%); animation: telaqua-rise .25s ease;
 }
-.site .telaqua-popup > a { display: block; overflow: hidden; border-radius: 8px; background: #0e3146; color: #fff; text-decoration: none; }
+.site .telaqua-popup > .telaqua-popup-card { display: block; overflow: hidden; border-radius: 8px; background: #0e3146; color: #fff; text-decoration: none; }
 .site .telaqua-popup img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: right center; background: #dfe8ec; }
 .site .telaqua-popup-body { display: grid; gap: 8px; padding: 16px 18px 18px; }
 .site .telaqua-popup-title { font: 800 24px/1.15 var(--sans); color: #fff; }
@@ -1255,12 +1255,10 @@ aside.page-share .share-channel:focus-visible { outline: 2px solid #15374c; outl
 @media (min-width: 821px) and (max-width: 1199px) {
   .site main.site-content { padding-right: 62px; }
 }
-/* Below 1200px: Tel-Aqua ads sit in the page flow, one mid-page and one after the content. */
+/* Below 1200px: up to three Tel-Aqua ads sit in the page flow, with content between them. */
 @media (max-width: 1199px) {
-  .site .telaqua-side-ads:not([data-home]) { display: block; clear: both; margin-top: 32px; }
-  .site .telaqua-side-slot:not(:first-child) { display: none; }
   .site .telaqua-side-ad { max-width: 760px; margin: 0 auto; }
-  .site .telaqua-side-ad > a { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .site .telaqua-side-ad > .telaqua-ad-card { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
   .site .telaqua-side-ad img { height: 100%; min-height: 170px; aspect-ratio: auto; }
   .site .telaqua-ad-body { align-content: center; padding: 18px 20px; }
 }
@@ -1295,9 +1293,7 @@ aside.page-share .share-channel:focus-visible { outline: 2px solid #15374c; outl
 .site .telaqua-inline-ad { display: none; }
 @media (max-width: 1199px) {
   .site .telaqua-inline-ad { display: block; margin: 24px 0; }
-  .site .telaqua-side-ads[data-article] { display: none; }
 }
-@media (min-width: 821px) { .site .shrimp-front .telaqua-inline-ad { display: none; } }
 @media print { .site .telaqua-inline-ad { display: none !important; } }
 /* Keep the share icons (and their label) below the header and ticker. */
 @media (min-width: 821px) { .site aside.page-share { inset-block-start: max(238px, calc(50% - 170px)); } }
@@ -1392,4 +1388,44 @@ aside.page-share .share-channel:focus-visible { outline: 2px solid #15374c; outl
 @media (min-width: 1200px) { .site main.site-content { min-height: 620px; } }
 /* Popup in short windows: the ad scrolls inside its box instead of spilling out. */
 .site .telaqua-popup { display: flex; flex-direction: column; }
-.site .telaqua-popup > a { min-height: 0; overflow-y: auto; }
+.site .telaqua-popup > .telaqua-popup-card { min-height: 0; overflow-y: auto; }
+
+/* Tel-Aqua ads: the whole card is one link (products page), with the button as its own link (cart) on top. */
+.site :is(.telaqua-ad-card, .telaqua-popup-inner) { position: relative; }
+.site .telaqua-card-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.site .telaqua-card-link:focus-visible { outline: 3px solid #ff6a13; outline-offset: -3px; }
+.site :is(.telaqua-ad-cta, .telaqua-popup-cta) { position: relative; z-index: 2; text-decoration: none; }
+.site :is(.telaqua-ad-cta, .telaqua-popup-cta):is(:hover, :focus-visible) { background: #d64e00; color: #fff; }
+
+/* Tel-Aqua ads stand out from the stories: brighter card, orange frame, larger text and button. */
+.site .telaqua-side-ad > .telaqua-ad-card {
+  border: 3px solid #ff6a13; border-radius: 12px;
+  background: linear-gradient(165deg, #0a74d1 0%, #07509c 60%, #063f80 100%);
+  box-shadow: 0 8px 26px rgb(7 80 156 / 34%);
+}
+.site .telaqua-side-ad > .telaqua-ad-card:hover { box-shadow: 0 14px 34px rgb(7 80 156 / 46%); }
+.site .telaqua-ad-body { gap: 9px; padding: 14px 14px 16px; }
+.site .telaqua-ad-title { font-size: 22px; line-height: 1.15; }
+.site .telaqua-ad-text { font-size: 15.5px; font-weight: 500; color: #fff; }
+.site .telaqua-ad-price { font-size: 30px; line-height: 1.1; color: #ffe14d; }
+.site .telaqua-ad-price span { padding: 4px 8px; font-size: 14px; font-weight: 800; background: #4be38a; color: #06294d; }
+.site .telaqua-ad-cta { justify-self: stretch; padding: 13px 12px; border-radius: 7px; font-size: 17px; text-align: center; box-shadow: 0 3px 10px rgb(0 0 0 / 25%); }
+.site .telaqua-popup > .telaqua-popup-card { background: linear-gradient(165deg, #0a74d1 0%, #07509c 60%, #063f80 100%); }
+.site .telaqua-popup-title { font-size: 28px; }
+.site .telaqua-popup .telaqua-ad-text { font-size: 17px; }
+.site .telaqua-popup .telaqua-ad-price { font-size: 34px; }
+.site .telaqua-popup-cta { justify-self: stretch; padding: 15px 22px; font-size: 18px; text-align: center; }
+@media (max-width: 1199px) {
+  .site .telaqua-inline-ad { clear: both; margin: 32px 0; }
+  .site .telaqua-inline-ad .telaqua-ad-title { font-size: 28px; }
+  .site .telaqua-inline-ad .telaqua-ad-text { font-size: 18px; }
+  .site .telaqua-inline-ad .telaqua-ad-price { font-size: 36px; }
+  .site .telaqua-inline-ad .telaqua-ad-price span { font-size: 16px; }
+  .site .telaqua-inline-ad .telaqua-ad-cta { padding: 15px 14px; font-size: 19px; }
+}
+@media (max-width: 520px) {
+  /* Phones: photo on top, text below, full width. */
+  .site .telaqua-inline-ad .telaqua-ad-card { grid-template-columns: minmax(0, 1fr); }
+  .site .telaqua-inline-ad img { height: auto; min-height: 0; aspect-ratio: 16 / 9; }
+  .site .telaqua-inline-ad .telaqua-ad-body { padding: 16px 16px 18px; }
+}

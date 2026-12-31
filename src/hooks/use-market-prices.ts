@@ -4,6 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import { fetchMarketPrices, type MarketPricesApiResponse } from "@/lib/market-data/client";
 
 const REFRESH_MS = 3 * 60 * 1000;
+/** The strip and every ad use the same ticker data, so they share one request. */
+const SHARE_MS = 30 * 1000;
+let shared: { at: number; request: Promise<MarketPricesApiResponse> } | null = null;
+
+function fetchSharedMarketPrices() {
+  if (!shared || Date.now() - shared.at > SHARE_MS) {
+    const entry = { at: Date.now(), request: fetchMarketPrices() };
+    shared = entry;
+    entry.request.catch(() => {
+      if (shared === entry) shared = null;
+    });
+  }
+  return shared.request;
+}
 
 export function useMarketPrices() {
   const [data, setData] = useState<MarketPricesApiResponse>({
@@ -20,7 +34,7 @@ export function useMarketPrices() {
 
   const fetchPrices = async () => {
     try {
-      const payload = await fetchMarketPrices();
+      const payload = await fetchSharedMarketPrices();
 
       setData({
         ...payload,

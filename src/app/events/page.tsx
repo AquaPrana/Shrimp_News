@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { EventsPageClient } from "@/components/events/events-page-client";
-import { getPublishedEvents } from "@/lib/events";
+import { getEvents } from "@/lib/public-data";
 
 export const metadata: Metadata = {
   title: "Shrimp & Seafood Industry Events | Shrimp.News",
@@ -11,6 +11,6 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function EventsPage() {
-  const events = await getPublishedEvents();
+  const events = await getEvents();
   return <EventsPageClient events={events} />;
 }

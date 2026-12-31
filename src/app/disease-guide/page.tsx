@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DiseaseGuideIndex } from "@/components/structure/guide-views";
 import { DISEASE_TOPICS, articleMatchesKeywords, parseGuideLanguage } from "@/data/shrimp-structure";
-import { getAllPublishedArticles } from "@/lib/all-published-articles";
+import { getAllArticleList } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -19,7 +19,7 @@ export default async function DiseaseGuidePage({
   const language = parseGuideLanguage((await searchParams).lang);
   // Published coverage: the site's health articles and stories about guide diseases.
   const diseaseKeywords = DISEASE_TOPICS.flatMap((topic) => topic.keywords);
-  const coverage = (await getAllPublishedArticles())
+  const coverage = (await getAllArticleList())
     .filter(
       (article) =>
         article.category === "Shrimp Health" ||

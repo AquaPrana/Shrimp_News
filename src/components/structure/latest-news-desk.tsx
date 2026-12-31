@@ -1,10 +1,10 @@
 "use client";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { LatestNews } from "@/components/homepage/home-page";
 import { Crumbs, PageTitle, SectionHead, articleDate } from "@/components/structure/page-parts";
+import { useArchivePage } from "@/components/structure/archive-pagination";
 import { DeskStory } from "@/components/structure/desk-story";
-import { TelAquaInlineAd } from "@/components/layout/telaqua-ads";
 import type { PublicArticle } from "@/lib/article-types";
 
 /** Stories per page, as in the prototype's section desks. */
@@ -22,6 +22,7 @@ export function SectionDesk({
   emptyText,
   side,
   sideLabel,
+  pageInUrl = false,
 }: {
   title: string;
   description?: string;
@@ -30,18 +31,15 @@ export function SectionDesk({
   /** Content of the side column (e.g. Most read); omitted = single column. */
   side?: ReactNode;
   sideLabel?: string;
+  /** Keep the page number in the address (`?page=2`). */
+  pageInUrl?: boolean;
 }) {
-  const [page, setPage] = useState(1);
+  const { page, linkTo } = useArchivePage(pageInUrl);
   const sorted = [...articles].sort((a, b) => articleDate(b).localeCompare(articleDate(a)));
   const pageCount = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
   const pageItems = sorted.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
   const [lead, ...rest] = pageItems;
-
-  const goTo = (next: number) => {
-    setPage(next);
-    document.getElementById("archive-list")?.scrollIntoView({ block: "start" });
-  };
 
   return (
     <>
@@ -62,11 +60,8 @@ export function SectionDesk({
               <DeskStory article={lead} lead />
               {rest.length ? (
                 <div className="shrimp-desk-list">
-                  {rest.map((article, index) => (
-                    <Fragment key={article.id}>
-                      <DeskStory article={article} />
-                      {index === Math.floor(rest.length / 2) - 1 ? <TelAquaInlineAd /> : null}
-                    </Fragment>
+                  {rest.map((article) => (
+                    <DeskStory key={article.id} article={article} />
                   ))}
                 </div>
               ) : null}
@@ -77,7 +72,7 @@ export function SectionDesk({
           {pageCount > 1 ? (
             <nav className="archive-pagination" aria-label="Archive pages">
               {current > 1 ? (
-                <a className="outline-action" href="#archive-list" onClick={(event) => { event.preventDefault(); goTo(current - 1); }}>
+                <a className="outline-action" {...linkTo(current - 1)}>
                   Previous
                 </a>
               ) : null}
@@ -85,7 +80,7 @@ export function SectionDesk({
                 Page {current} of {pageCount} · {sorted.length.toLocaleString("en-IN")} stories
               </span>
               {current < pageCount ? (
-                <a className="outline-action" href="#archive-list" onClick={(event) => { event.preventDefault(); goTo(current + 1); }}>
+                <a className="outline-action" {...linkTo(current + 1)}>
                   Next
                 </a>
               ) : null}
@@ -118,6 +113,7 @@ export function LatestNewsDesk({
       articles={articles}
       emptyText={emptyText}
       sideLabel="Latest news"
+      pageInUrl
       side={
         newest.length ? (
           <LatestNews stories={newest} title="Latest news" viewAllHref={null} label="Latest News" readMore={false} />

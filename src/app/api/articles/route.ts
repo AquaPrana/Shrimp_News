@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { ARTICLE_CATEGORIES } from "@/lib/article-types";
 import { normalizeArticlePagination } from "@/lib/article-pagination";
 import { logDatabaseError } from "@/lib/prisma";
-import { queryPublishedArticles } from "@/lib/public-articles";
+import { getArticlePage, searchPublishedArticles } from "@/lib/public-data";
+import { normalizeArticleTopic } from "@/lib/public-articles";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,15 +33,16 @@ export async function GET(request: Request) {
     }
 
     // Returns all stored language fields; clients select via getLocalizedArticle.
-    const articles = await queryPublishedArticles({
-      topic,
+    // Search results carry no article text: the header only lists titles.
+    const filters = {
+      topic: normalizeArticleTopic(topic),
       category,
-      q,
-      limit,
-      page,
       ...(featured === null ? {} : { isFeatured: featured === "true" }),
       ...(popular === null ? {} : { isPopular: popular === "true" }),
-    });
+    };
+    const articles = q?.trim()
+      ? (await searchPublishedArticles(q, filters)).slice((page - 1) * limit, page * limit)
+      : await getArticlePage({ ...filters, limit, page });
 
     return NextResponse.json({ articles, page, limit });
   } catch (error) {

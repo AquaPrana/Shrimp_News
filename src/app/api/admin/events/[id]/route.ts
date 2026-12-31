@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyAdminApi } from "@/lib/admin-auth";
+import { refreshPublicData } from "@/lib/public-data";
 import { validateEventInput } from "@/lib/event-validation";
 import { logDatabaseError, prisma, prismaErrorCode } from "@/lib/prisma";
 
@@ -45,6 +46,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
       where: { id },
       data: validated.value,
     });
+    refreshPublicData("public-events");
     return NextResponse.json({ message: "Event updated successfully.", event });
   } catch (error) {
     logDatabaseError("admin.events.update", error);
@@ -69,6 +71,7 @@ export async function DELETE(request: Request, { params }: RouteContext) {
   try {
     const { id } = await params;
     await prisma.event.delete({ where: { id } });
+    refreshPublicData("public-events");
     return NextResponse.json({ message: "Event deleted successfully." });
   } catch (error) {
     logDatabaseError("admin.events.delete", error);

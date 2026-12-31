@@ -48,27 +48,23 @@ export function PricePanel({ detail }: { detail?: string }) {
   );
 }
 
-const TELAQUA_PRODUCT = "https://www.telaqua.in/pocket-ph.html";
-
 /**
  * Tel-Aqua product promotion (`aside.product-promo` in the reference prototype).
- * Price, code and link follow the site's own Admin → Ticker offer when one exists.
+ * Price and code follow the site's own Admin → Ticker offer when one exists.
  */
 export function TickerSponsor() {
   const ui = useUi();
-  const { price, code, image, href, detailsHref } = useTelAquaOffer();
-  const details = detailsHref || TELAQUA_PRODUCT;
+  const { price, code, image, productsHref, cartHref } = useTelAquaOffer();
 
   return (
     <aside className="product-promo" id="tel-aqua-offer" aria-labelledby="tel-aqua-title">
-      {/* The whole card opens the Tel-Aqua cart; the two links below keep their own targets. */}
+      {/* The card opens the Tel-Aqua products page; both links below open the cart with one pH meter. */}
       <a
         className="product-promo-card-link"
-        href={href}
+        href={productsHref}
         target="_blank"
         rel="noopener noreferrer sponsored"
-        aria-label="Buy the Tel-Aqua Pocket pH Meter"
-        tabIndex={-1}
+        aria-label="See Tel-Aqua products"
       />
       <div className="product-promo-copy">
         <h3 id="tel-aqua-title">Tel-Aqua Pocket pH Meter</h3>
@@ -77,10 +73,10 @@ export function TickerSponsor() {
           <strong>{price}</strong> <span>{ui("Use code")} <b>{code}</b></span>
         </p>
         <div className="product-promo-actions">
-          <a className="outline-action" href={href} target="_blank" rel="noopener noreferrer sponsored">
+          <a className="outline-action" href={cartHref} target="_blank" rel="noopener noreferrer sponsored">
             {ui("Buy now")}
           </a>
-          <a className="product-promo-details" href={details} target="_blank" rel="noopener noreferrer sponsored">
+          <a className="product-promo-details" href={cartHref} target="_blank" rel="noopener noreferrer sponsored">
             {ui("View current offer")}
           </a>
         </div>

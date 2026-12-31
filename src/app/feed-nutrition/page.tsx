@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { SectionDesk } from "@/components/structure/latest-news-desk";
 import { MostReadPanel, selectMostRead } from "@/components/structure/most-read";
-import { getPublishedArticles } from "@/lib/public-articles";
 import { FEED_KEYWORDS, articleMatchesKeywords } from "@/data/shrimp-structure";
-import { getAllPublishedArticles } from "@/lib/all-published-articles";
+import { getAllArticlesWithContent, getArticleList, withoutContent } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -15,11 +14,11 @@ export const metadata: Metadata = { title: "Feed & Nutrition | Shrimp.News" };
  * the CMS yet, so this lists the site's stories that mention feed or nutrition.
  */
 export default async function FeedNutritionPage() {
-  const articles = (await getAllPublishedArticles()).filter((article) =>
-    articleMatchesKeywords(article, FEED_KEYWORDS),
+  const articles = withoutContent(
+    (await getAllArticlesWithContent()).filter((article) => articleMatchesKeywords(article, FEED_KEYWORDS)),
   );
   // Site-wide "Most read" stories for the side column (same choice as the homepage).
-  const mostRead = selectMostRead(await getPublishedArticles({ limit: 100 }));
+  const mostRead = selectMostRead(await getArticleList({ limit: 100 }));
   return (
     <SectionDesk
       title="Feed & Nutrition"

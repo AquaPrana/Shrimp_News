@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { LANGUAGE_SWITCHER_ENABLED } from "@/data/site-settings";
 import { useLanguage } from "@/context/language-context";
 
 /**
@@ -118,6 +119,7 @@ export function LanguageContentTranslator() {
    * are fetched quietly into the browser cache, so switching language is instant.
    */
   useEffect(() => {
+    if (!LANGUAGE_SWITCHER_ENABLED) return; // No language menu, so nothing to prepare.
     if (!cache.current) cache.current = loadStoredCache();
     const store = cache.current;
     let cancelled = false;

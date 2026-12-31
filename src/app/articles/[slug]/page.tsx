@@ -1,11 +1,8 @@
 import { notFound } from "next/navigation";
 import { ArticleDetailView } from "@/components/articles/article-detail-view";
 import { BudgetToPondFeatureArticle } from "@/components/articles/budget-to-pond-feature-article";
-import {
-  baseSlug,
-  getPublishedArticleBySlug,
-  getRelatedPublishedArticles,
-} from "@/lib/public-articles";
+import { baseSlug } from "@/lib/public-articles";
+import { getArticle, getRelatedArticles } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -19,11 +16,11 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   const normalizedSlug = baseSlug(slug);
   const isBudgetToPond = normalizedSlug === "from-budget-to-pond";
 
-  const article = await getPublishedArticleBySlug(normalizedSlug);
+  const article = await getArticle(normalizedSlug);
   if (!article) notFound();
 
   if (isBudgetToPond) {
-    const related = await getRelatedPublishedArticles(article, 3);
+    const related = await getRelatedArticles(article, 3);
 
     return (
       <ArticleDetailView
@@ -40,7 +37,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  const related = await getRelatedPublishedArticles(article, 3);
+  const related = await getRelatedArticles(article, 3);
 
   return (
     <ArticleDetailView

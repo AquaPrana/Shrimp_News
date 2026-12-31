@@ -3,6 +3,7 @@ import { validateArticlePublication } from "@/lib/article-publication";
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { verifyAdminApi } from "@/lib/admin-auth";
+import { refreshPublicData } from "@/lib/public-data";
 import { logDatabaseError, prisma, prismaErrorCode } from "@/lib/prisma";
 import { validatePrismaArticleInput } from "@/lib/validation";
 
@@ -73,6 +74,7 @@ export async function POST(request: Request) {
     const article = await prisma.article.create({
       data: { ...validated.value, ...publication.value },
     });
+    refreshPublicData("public-articles");
 
     return NextResponse.json(
       {

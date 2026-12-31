@@ -16,7 +16,6 @@ import {
   storyRows,
 } from "@/components/structure/page-parts";
 import { PricePanel, TickerSponsor } from "@/components/structure/price-panel";
-import { TelAquaInlineAd } from "@/components/layout/telaqua-ads";
 import { FitStories } from "@/components/structure/fit-stories";
 import { useLanguage } from "@/context/language-context";
 import {
@@ -33,6 +32,7 @@ import {
   selectRecentHomepageArticles,
 } from "@/lib/featured-homepage-articles";
 import { useUi } from "@/hooks/use-ui";
+import { imageProps } from "@/lib/image-props";
 
 /** Founders as published on the About page (names, roles, portraits). */
 const FOUNDERS = [
@@ -81,9 +81,10 @@ export function LeadStory({ story }: { story: PublicArticle }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           className="hero-image story-image"
-          src={image}
+          {...imageProps(image, "(max-width: 850px) 100vw, 660px")}
           alt={story.featuredImageAlt || story.title}
           loading="eager"
+          fetchPriority="high"
           decoding="async"
         />
       </Link>
@@ -134,7 +135,7 @@ export function LatestNews({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     className="latest-photo story-image"
-                    src={image}
+                    {...imageProps(image, "130px")}
                     alt={story.featuredImageAlt || story.title}
                     loading="lazy"
                     decoding="async"
@@ -190,7 +191,7 @@ function FoundersMessages() {
               <Link className="contributor-avatar" href={details} aria-label={`Profile of ${founder.name}`}>
                 <span aria-hidden="true">{founder.name[0].toUpperCase()}</span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={founder.image} alt="" width={56} height={56} loading="lazy" />
+                <img {...imageProps(founder.image, "64px")} alt="" width={56} height={56} loading="lazy" />
               </Link>
               <div className="contributor-copy">
                 <h4>
@@ -309,7 +310,6 @@ export function HomePage({
           )}
 
           <LatestNews stories={latest} />
-          <TelAquaInlineAd />
 
           {farmerStories.length > 0 ? <FarmerStories stories={farmerStories} /> : null}
         </div>

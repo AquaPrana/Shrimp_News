@@ -1,6 +1,7 @@
 "use client";
 
 import { useMarketPrices } from "@/hooks/use-market-prices";
+import { isTelAquaLink, TELAQUA_PRODUCTS } from "@/hooks/use-telaqua-offer";
 import type { MarketPriceItem } from "@/lib/market-data/client";
 
 function formatUpdated(value: string | null | undefined) {
@@ -59,7 +60,9 @@ export function OfferTicker() {
 
   if (!data.length) return null;
 
-  const link = data.find((item) => item.linkUrl)?.linkUrl;
+  // The strip has no buttons, so like every Tel-Aqua card it opens the Tel-Aqua products page.
+  const adminLink = data.find((item) => item.linkUrl)?.linkUrl;
+  const link = isTelAquaLink(adminLink) ? TELAQUA_PRODUCTS : adminLink;
   const updated = formatUpdated(lastUpdated);
 
   const track = (

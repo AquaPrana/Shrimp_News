@@ -7,6 +7,7 @@ import {
   CONTACT_MAP_LINK,
   CONTACT_PHONE,
   CONTACT_PHONE_LINK,
+  CONTACT_WHATSAPP_LINK,
 } from "@/data/contact-details";
 
 export const metadata: Metadata = { title: "Contact Us | Shrimp.News" };
@@ -28,6 +29,11 @@ export default function ContactPage() {
           </p>
           <p>
             <a href={`tel:${CONTACT_PHONE_LINK}`}>{CONTACT_PHONE}</a>
+          </p>
+          <p>
+            <a href={CONTACT_WHATSAPP_LINK} target="_blank" rel="noopener noreferrer">
+              Chat on WhatsApp
+            </a>
           </p>
         </article>
         <article className="service-card">

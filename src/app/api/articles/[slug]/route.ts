@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { logDatabaseError } from "@/lib/prisma";
-import {
-  baseSlug,
-  getPublishedArticleBySlug,
-  getRelatedPublishedArticles,
-} from "@/lib/public-articles";
+import { baseSlug } from "@/lib/public-articles";
+import { getArticle, getRelatedArticles } from "@/lib/public-data";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,12 +12,12 @@ export async function GET(
 ) {
   try {
     const { slug } = await params;
-    const article = await getPublishedArticleBySlug(baseSlug(slug));
+    const article = await getArticle(baseSlug(slug));
     if (!article) {
       return NextResponse.json({ error: "Article not found." }, { status: 404 });
     }
 
-    const related = await getRelatedPublishedArticles(article, 3);
+    const related = await getRelatedArticles(article, 3);
 
     return NextResponse.json({
       article,

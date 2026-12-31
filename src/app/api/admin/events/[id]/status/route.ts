@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyAdminApi } from "@/lib/admin-auth";
+import { refreshPublicData } from "@/lib/public-data";
 import { EVENT_STATUSES } from "@/lib/event-validation";
 import { logDatabaseError, prisma, prismaErrorCode } from "@/lib/prisma";
 
@@ -20,6 +21,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       return NextResponse.json({ error: "Choose a valid event status." }, { status: 400 });
     }
     const event = await prisma.event.update({ where: { id }, data: { status } });
+    refreshPublicData("public-events");
     return NextResponse.json({ message: `Event ${status}.`, event });
   } catch (error) {
     logDatabaseError("admin.events.status", error);

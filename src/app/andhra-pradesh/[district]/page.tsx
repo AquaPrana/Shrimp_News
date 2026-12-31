@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DistrictPageView } from "@/components/structure/district-views";
 import { getDistrict } from "@/data/shrimp-structure";
-import { getAllPublishedArticles } from "@/lib/all-published-articles";
+import { getAllArticlesWithContent } from "@/lib/public-data";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -25,6 +25,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function DistrictPage({ params }: Props) {
   const district = getDistrict((await params).district);
   if (!district) notFound();
-  const articles = await getAllPublishedArticles();
+  const articles = await getAllArticlesWithContent();
   return <DistrictPageView district={district} language="en" articles={articles} />;
 }

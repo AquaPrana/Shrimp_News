@@ -2,24 +2,27 @@
 
 import { useMarketPrices } from "@/hooks/use-market-prices";
 
-const TELAQUA_CART = "https://www.telaqua.in/cart-products.html";
+/** Tel-Aqua "All products" page: opened by a click anywhere on an ad except its buttons. */
+export const TELAQUA_PRODUCTS = "https://www.telaqua.in/products.html";
+/**
+ * Tel-Aqua cart with one Pocket pH Meter (PHM-001) in it: opened by the ad buttons. The Tel-Aqua
+ * cart adds the meter only when it is not already there, so repeated clicks do not raise the quantity.
+ */
+export const TELAQUA_CART = "https://www.telaqua.in/cart-products.html?add=PHM-001";
 const TELAQUA_PHOTO = "https://www.telaqua.in/assets/images/science/enhanced-02-splash-gray.png?v=1";
 
-/** The admin link, except that the bare telaqua.in home page (or no link) opens the cart. */
-function adLink(linkUrl: string | null | undefined) {
-  if (!linkUrl) return TELAQUA_CART;
+export function isTelAquaLink(linkUrl: string | null | undefined) {
   try {
-    const url = new URL(linkUrl);
-    const isTelAquaHome = /^(www\.)?telaqua\.in$/i.test(url.hostname) && url.pathname === "/" && !url.search;
-    return isTelAquaHome ? TELAQUA_CART : url.href;
+    return /^(www\.)?telaqua\.in$/i.test(new URL(linkUrl ?? "").hostname);
   } catch {
-    return TELAQUA_CART;
+    return false;
   }
 }
 
 /**
  * Tel-Aqua ad details for every ad on the site (side ads, popup, home banner).
- * Image, link, price and coupon all come from the Tel-Aqua item in Admin → Ticker.
+ * Image, price and coupon come from the Tel-Aqua item in Admin → Ticker. The card always opens the
+ * Tel-Aqua products page and the buttons always open the cart with one pH meter.
  */
 export function useTelAquaOffer() {
   const { data } = useMarketPrices();
@@ -31,7 +34,7 @@ export function useTelAquaOffer() {
     price: value.match(/₹\s?[\d,]+/)?.[0]?.replace(/\s/g, "").replace(/,+$/, "") || "₹1,799",
     code: promo?.couponCode || value.match(/\b(?:with|code)\s+([A-Z0-9]{4,})\b/i)?.[1] || "POND40",
     image: promo?.imageUrl || TELAQUA_PHOTO,
-    href: adLink(promo?.linkUrl),
-    detailsHref: promo?.linkUrl || null,
+    productsHref: TELAQUA_PRODUCTS,
+    cartHref: TELAQUA_CART,
   };
 }

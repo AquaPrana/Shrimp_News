@@ -11,7 +11,9 @@ import {
   articleHref,
   storyRows,
 } from "@/components/structure/page-parts";
+import { useArchivePage } from "@/components/structure/archive-pagination";
 import type { PublicArticle } from "@/lib/article-types";
+import { imageProps } from "@/lib/image-props";
 
 /** Stories per archive page, as in the prototype (`sectionPage`). */
 const PAGE_SIZE = 24;
@@ -56,7 +58,8 @@ export function SectionArchive({
   /** "Browse the original publication" link under the list, as in the prototype. */
   originalHref?: string;
 }) {
-  const [page, setPage] = useState(1);
+  // Used only for /articles search and topic lists: the page number is kept in the address.
+  const { page, linkTo } = useArchivePage(true);
   const sorted = keepOrder
     ? articles
     : [...articles].sort((a, b) => articleDate(b).localeCompare(articleDate(a)));
@@ -70,11 +73,6 @@ export function SectionArchive({
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
-
-  const goTo = (next: number) => {
-    setPage(next);
-    document.getElementById("archive-list")?.scrollIntoView({ block: "start" });
-  };
 
   return (
     <>
@@ -93,7 +91,7 @@ export function SectionArchive({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="archive-media story-image"
-              src={featured.featuredImageUrl ?? undefined}
+              {...imageProps(featured.featuredImageUrl ?? "", "(max-width: 820px) 100vw, 640px")}
               alt={featured.featuredImageAlt || featured.title}
               loading="lazy"
               decoding="async"
@@ -120,7 +118,7 @@ export function SectionArchive({
         {pageCount > 1 ? (
           <nav className="archive-pagination" aria-label="Archive pages">
             {current > 1 ? (
-              <a className="outline-action" href="#archive-list" onClick={(event) => { event.preventDefault(); goTo(current - 1); }}>
+              <a className="outline-action" {...linkTo(current - 1)}>
                 Previous
               </a>
             ) : null}
@@ -128,7 +126,7 @@ export function SectionArchive({
               Page {current} of {pageCount} · {listed.length.toLocaleString("en-IN")} stories
             </span>
             {current < pageCount ? (
-              <a className="outline-action" href="#archive-list" onClick={(event) => { event.preventDefault(); goTo(current + 1); }}>
+              <a className="outline-action" {...linkTo(current + 1)}>
                 Next
               </a>
             ) : null}

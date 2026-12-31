@@ -2,8 +2,9 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { FOOTER_SOCIAL } from "@/components/layout/interface-icons";
 import { useUi } from "@/hooks/use-ui";
+import { downloadArticlePdf } from "@/lib/article-pdf";
+import { buildMailLinks, buildShareLinks, shareUrl } from "@/lib/share-links";
 
 const PUBLIC_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || "https://shrimp.news";
 
@@ -47,8 +48,13 @@ function ShareIcon({ name }: { name: string }) {
   );
 }
 
-/** Shrimp.News WhatsApp number (+91 70755 27682), in the international format wa.me expects. */
-const WHATSAPP_NUMBER = "917075527682";
+const SHARE_CHANNELS = ["WhatsApp", "Facebook", "X", "LinkedIn"] as const;
+
+/** Headline of the open article; other pages share the publication name. */
+function currentTitle(pathname: string) {
+  const heading = document.querySelector(".site-content .article-heading h2, .site-content article h1, .site-content .article-heading h1");
+  return (pathname.startsWith("/articles/") && heading?.textContent?.replace(/\s+/g, " ").trim()) || "Shrimp.News";
+}
 
 /** Fixed share rail from the reference prototype (`aside.page-share`). */
 export function PageShare() {
@@ -58,6 +64,7 @@ export function PageShare() {
   const [title, setTitle] = useState("Shrimp.News");
   const [feedback, setFeedback] = useState("");
   const [fallback, setFallback] = useState(false);
+  const [savingPdf, setSavingPdf] = useState(false);
   const fieldRef = useRef<HTMLInputElement>(null);
   const ui = useUi();
 
@@ -66,28 +73,37 @@ export function PageShare() {
     const local = ["localhost", "127.0.0.1"].includes(address.hostname);
     const origin = local ? PUBLIC_ORIGIN : address.origin;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSharedUrl(new URL(address.pathname + address.search, origin).href);
+    setSharedUrl(shareUrl(origin, address.pathname, address.search));
     setFeedback("");
     setFallback(false);
-    // Article pages share the story title; other pages share the publication name.
-    const timer = window.setTimeout(() => {
-      const heading = document.querySelector(".site-content .article-heading h2, .site-content article h1, .site-content .article-heading h1");
-      setTitle(pathname.startsWith("/articles/") && heading?.textContent?.trim() ? heading.textContent.trim() : "Shrimp.News");
-    }, 400);
+    // Read the headline now, so title and address always belong to the same article, and once
+    // more shortly after in case the page content arrived late.
+    setTitle(currentTitle(pathname));
+    const timer = window.setTimeout(() => setTitle(currentTitle(pathname)), 400);
     return () => window.clearTimeout(timer);
   }, [pathname, searchParams]);
 
-  const u = encodeURIComponent(sharedUrl);
-  const t = encodeURIComponent(title);
-  // Icons that also appear in the footer (Facebook, X, LinkedIn) open the same Shrimp.News
-  // profile pages as the footer; WhatsApp opens a chat with the Shrimp.News number.
-  const footerLink = (name: string) => FOOTER_SOCIAL.find(([channel]) => channel === name)?.[1];
-  const channels: [string, string][] = [
-    ["WhatsApp", `https://wa.me/${WHATSAPP_NUMBER}`],
-    ["Facebook", footerLink("Facebook") ?? `https://www.facebook.com/sharer/sharer.php?u=${u}`],
-    ["X", footerLink("X") ?? `https://x.com/intent/post?text=${t}&url=${u}`],
-    ["LinkedIn", footerLink("LinkedIn") ?? `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
-  ];
+  const links = buildShareLinks({ title, url: sharedUrl });
+  const mailLinks = Object.entries(buildMailLinks({ title, url: sharedUrl }));
+
+  const pdfLabel = pathname.startsWith("/articles/") ? "Download PDF" : "Print or save as PDF";
+
+  /** Articles are saved as a PDF file; other pages, or a failed download, open the print window. */
+  async function savePdf() {
+    if (savingPdf) return;
+    if (!pathname.startsWith("/articles/")) {
+      window.print();
+      return;
+    }
+    setSavingPdf(true);
+    try {
+      if (!(await downloadArticlePdf(title, sharedUrl))) window.print();
+    } catch {
+      window.print();
+    } finally {
+      setSavingPdf(false);
+    }
+  }
 
   async function copyLink() {
     try {
@@ -112,15 +128,15 @@ export function PageShare() {
         </svg>
         <span>{ui("Shares")}</span>
       </span>
-      {channels.map(([name, href]) => (
+      {SHARE_CHANNELS.map((name) => (
         <a
           key={name}
           className={`share-channel share-${name.toLowerCase()}`}
-          href={href}
+          href={links[name]}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={name}
-          title={name}
+          aria-label={`Share on ${name}`}
+          title={`Share on ${name}`}
         >
           <ShareIcon name={name} />
         </a>
@@ -128,9 +144,10 @@ export function PageShare() {
       <button
         className="share-channel share-pdf"
         type="button"
-        aria-label={ui("Print or save as PDF")}
-        title={ui("Print or save as PDF")}
-        onClick={() => window.print()}
+        aria-label={ui(pdfLabel)}
+        title={ui(pdfLabel)}
+        aria-busy={savingPdf}
+        onClick={savePdf}
       >
         <ShareIcon name="PDF" />
       </button>
@@ -139,7 +156,11 @@ export function PageShare() {
           <ShareIcon name="More" />
         </summary>
         <div className="share-menu">
-          <a href={`mailto:?subject=${t}&body=${u}`}>{ui("Share by email")}</a>
+          <span className="share-menu-title">{ui("Share by email")}</span>
+          {mailLinks.map(([name, href]) => (
+            <a key={name} href={href} target="_blank" rel="noopener noreferrer">{name}</a>
+          ))}
+          <a href={links.Email}>{ui("Other email app")}</a>
           <button type="button" onClick={copyLink}>{ui("Copy link")}</button>
           <input
             ref={fieldRef}
